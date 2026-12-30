@@ -1,0 +1,7 @@
+{
+  "name": "gewinnspiel-cockpit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Seriöses Gewinnspiel-Cockpit mit Vercel Live-Feed, Anti-Spam-Filter, Autofill-Bookmarklet & E-Mail-Alias-Hygiene"
+}

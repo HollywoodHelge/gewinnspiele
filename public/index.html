@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0F14" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <title>Gewinnspiel-Cockpit · Live &amp; Seriös</title>
+  <style>
+    :root {
+      --bg: #0D0F14;
+      --surface: #151923;
+      --surface-2: #1C2230;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #F3F5FA;
+      --muted: #98A2B3;
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --sky: #38BDF8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 14px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 36px; padding: 0 13px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: var(--surface-2);
+      color: var(--text); font: 600 13px/1 inherit; cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { background: #232B3D; }
+    .btn-primary { background: var(--emerald); color: #052016; border-color: var(--emerald); font-weight: 700; }
+    .btn-primary:hover { background: #14C98E; }
+    .btn-amber { background: var(--amber-soft); color: #FCD34D; border-color: rgba(245, 158, 11, 0.4); }
+    .btn-danger { background: var(--danger-soft); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-sm { height: 32px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+
+    .tabs {
+      display: flex; gap: 6px; background: var(--surface); padding: 5px;
+      border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1; min-width: 140px; height: 36px; border: none; border-radius: 9px;
+      background: transparent; color: var(--muted); font: 700 13px/1 inherit;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .kpis {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .kpi span { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi strong { display: block; margin-top: 4px; font-size: 20px; font-weight: 800; }
+    .kpi strong.em { color: var(--emerald); }
+    .kpi strong.am { color: var(--amber); }
+
+    .toolbar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .input, select, textarea {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 9px; padding: 8px 11px; font: 500 13px/1.3 inherit;
+    }
+    .input:focus, select:focus, textarea:focus { outline: none; border-color: var(--emerald); }
+    .search-input { flex: 1; min-width: 190px; }
+    .pill {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      border-radius: 99px; padding: 6px 12px; font: 700 12px/1 inherit; cursor: pointer;
+    }
+    .pill.active { background: var(--emerald-soft); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.45); }
+
+    .feed-status {
+      font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap;
+      justify-content: space-between; gap: 8px; margin-bottom: 10px;
+    }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+      padding: 14px; display: flex; flex-direction: column; gap: 9px;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card.is-done { opacity: 0.62; border-color: rgba(16, 185, 129, 0.35); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; background: var(--surface-2); color: var(--muted);
+    }
+    .badge.ev-hoch { background: var(--emerald-soft); color: #6EE7B7; }
+    .badge.ev-mittel { background: var(--amber-soft); color: #FCD34D; }
+    .badge.live { background: var(--sky-soft); color: #7DD3FC; }
+    .badge.urgent { background: var(--danger-soft); color: #FCA5A5; }
+    .val-tag { font-weight: 800; font-size: 14px; color: var(--amber); white-space: nowrap; }
+    .card h3 { margin: 0; font-size: 14.5px; line-height: 1.35; font-weight: 750; }
+    .card-meta { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+
+    .panel-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .panel-box h2 { margin: 0 0 8px; font-size: 16px; }
+    .panel-box p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .field label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .field input { width: 100%; }
+    .bookmarklet-link {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+      border-radius: 10px; background: linear-gradient(135deg, #10B981, #059669);
+      color: #031B12; font-weight: 800; font-size: 13.5px; cursor: grab;
+    }
+    .code-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: #93C5FD; word-break: break-all; margin: 10px 0;
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(90px);
+      background: #1F2937; color: #fff; border: 1px solid var(--emerald);
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      z-index: 99; transition: transform 0.2s ease; pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 80;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal h3 { margin: 0; font-size: 16px; }
+    .modal textarea { width: 100%; min-height: 150px; resize: vertical; font-family: ui-monospace, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">Gespeichert</div>
+
+  <div class="modal-bg" id="importModal">
+    <div class="modal">
+      <h3>📥 JSON-Tranche oder URLs importieren</h3>
+      <p style="margin:0; font-size:12.5px; color:var(--muted);">Füge hier ein komplettes JSON-Array (z. B. Tranche 2–4) oder einzelne URLs (eine pro Zeile) ein. Duplikate werden automatisch übersprungen.</p>
+      <textarea id="importText" placeholder='[{"title":"...","host":"...","url":"https://...","value":500,"endDate":"2027-01-31"}]'></textarea>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" id="closeImportBtn" type="button">Abbrechen</button>
+        <button class="btn btn-primary" id="runImportBtn" type="button">Importieren</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>🎯 Gewinnspiel-Cockpit</h1>
+        <p>Seriöse Gewinnspiele · Anti-Spam-Filter · Live-Aggregator · 100 % lokale Stammdaten</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-primary" id="syncLiveBtn" type="button">🔄 Live-Feed laden</button>
+        <button class="btn" id="openImportBtn" type="button">📥 Tranche / URLs importieren</button>
+        <button class="btn" id="exportBtn" type="button">⬇️ Backup</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="cockpit" type="button">📋 Gewinnspiele &amp; EV</button>
+      <button class="tab-btn" data-tab="autofill" type="button">⚡ Autofill-Bookmarklet</button>
+      <button class="tab-btn" data-tab="hygiene" type="button">🛡️ E-Mail-Alias &amp; Hygiene</button>
+    </nav>
+
+    <section class="tab-panel active" id="tab-cockpit">
+      <div class="kpis">
+        <div class="kpi"><span>Offene Gewinnspiele</span><strong class="em" id="kpiOpen">0</strong></div>
+        <div class="kpi"><span>Preispool (offen)</span><strong class="am" id="kpiPool">0 €</strong></div>
+        <div class="kpi"><span>Im Lostopf (teilgenommen)</span><strong id="kpiDone">0</strong></div>
+        <div class="kpi"><span>Wert im Lostopf</span><strong class="em" id="kpiDoneVal">0 €</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <input class="input search-input" id="searchInput" type="search" placeholder="Suche nach Marke, Preis, Stichwort..." />
+          <select id="catSelect">
+            <option value="ALL">Alle Kategorien</option>
+            <option value="Leserwahl/High-EV">Leserwahl / High-EV</option>
+            <option value="Handel & Marken">Handel &amp; Marken</option>
+            <option value="Reisen & Lifestyle">Reisen &amp; Lifestyle</option>
+            <option value="Tech & Gaming">Tech &amp; Gaming</option>
+            <option value="Regional & Kultur">Regional &amp; Kultur</option>
+          </select>
+          <select id="sortSelect">
+            <option value="ev_val">Sort: Höchster EV &amp; Wert</option>
+            <option value="end_asc">Sort: Endet zuerst</option>
+            <option value="val_desc">Sort: Höchster Preiswert</option>
+          </select>
+        </div>
+        <div class="toolbar-row" id="statusPills">
+          <button class="pill active" data-status="open" type="button">Offen</button>
+          <button class="pill" data-status="done" type="button">Teilgenommen</button>
+          <button class="pill" data-status="ignored" type="button">Ausgeblendet</button>
+          <button class="pill" data-status="all" type="button">Alle</button>
+        </div>
+      </div>
+
+      <div class="feed-status">
+        <span id="feedInfoText">Startdaten geladen (25 handgeprüfte Gewinnspiele). Klicke „Live-Feed laden“ für frische Quellen.</span>
+        <span id="visibleCountText">0 angezeigt</span>
+      </div>
+
+      <div class="cards" id="cardsGrid"></div>
+    </section>
+
+    <section class="tab-panel" id="tab-autofill">
+      <div class="panel-box">
+        <h2>⚡ Lokales Autofill-Bookmarklet (kein Auto-Submit, keine Werbe-Haken)</h2>
+        <p>Deine Stammdaten verlassen niemals deinen Browser. Ziehe den grünen Button in deine Lesezeichenleiste (oder kopiere den Code als neues Lesezeichen). Auf jeder Gewinnspiel-Seite einmal anklicken → Name, Adresse &amp; E-Mail werden sofort eingetragen, Werbe-/Newsletter-Checkboxen bleiben bewusst unangetastet.</p>
+        <div class="form-grid">
+          <div class="field"><label>Vorname</label><input class="input" id="pfFirst" placeholder="Max" /></div>
+          <div class="field"><label>Nachname</label><input class="input" id="pfLast" placeholder="Mustermann" /></div>
+          <div class="field"><label>Basis-E-Mail (z. B. Gmail)</label><input class="input" id="pfEmail" placeholder="name@gmail.com" /></div>
+          <div class="field"><label>Straße &amp; Hausnummer</label><input class="input" id="pfStreet" placeholder="Musterstraße 12" /></div>
+          <div class="field"><label>PLZ</label><input class="input" id="pfZip" placeholder="29221" /></div>
+          <div class="field"><label>Ort</label><input class="input" id="pfCity" placeholder="Celle" /></div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <a class="bookmarklet-link" id="bookmarkletAnchor" href="#">⚡ Gewinnspiel-Autofill (in Lesezeichen ziehen)</a>
+          <button class="btn" id="copyBookmarkletBtn" type="button">📋 Bookmarklet-Code kopieren</button>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <h2>🧪 Autofill-Test-Sandbox</h2>
+        <p>Klicke auf „Hier lokal testen“, um sofort zu prüfen, wie das Bookmarklet Felder füllt und den Newsletter-Haken sicher aus lässt.</p>
+        <form id="sandboxForm" onsubmit="event.preventDefault();">
+          <div class="form-grid">
+            <div class="field"><label>Vorname</label><input class="input" name="first_name" placeholder="Vorname" /></div>
+            <div class="field"><label>Nachname</label><input class="input" name="last_name" placeholder="Nachname" /></div>
+            <div class="field"><label>E-Mail</label><input class="input" name="email" type="email" placeholder="E-Mail" /></div>
+            <div class="field"><label>Straße</label><input class="input" name="street" placeholder="Straße" /></div>
+            <div class="field"><label>PLZ</label><input class="input" name="zip" placeholder="PLZ" /></div>
+            <div class="field"><label>Stadt</label><input class="input" name="city" placeholder="Ort" /></div>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+            <input type="checkbox" name="newsletter" /> Ich möchte Werbe-Newsletter erhalten (muss leer bleiben!)
+          </label>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" id="runSandboxBtn" type="button">⚡ Hier lokal testen</button>
+            <button class="btn" id="resetSandboxBtn" type="button">Leeren</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-hygiene">
+      <div class="panel-box">
+        <h2>🛡️ Plus-Alias-Generator (Spam sofort entlarven)</h2>
+        <p>Wenn du bei jeder Teilnahme eine eindeutige Alias-Adresse wie <code>vorname+kaufland@gmail.com</code> nutzt, siehst du sofort, wer deine Adresse weitergibt, und kannst jeden Absender mit 1 Filterregel stummschalten.</p>
+        <div class="form-grid">
+          <div class="field"><label>Veranstalter / Domain</label><input class="input" id="aliasVendor" placeholder="z. B. kaufland" /></div>
+          <div class="field"><label>Modus</label>
+            <select id="aliasMode" style="width:100%">
+              <option value="plus">Gmail / Plus-Alias (user+tag@domain)</option>
+              <option value="catchall">Eigene Catch-All-Domain (tag@deinedomain.de)</option>
+            </select>
+          </div>
+        </div>
+        <div class="code-box" id="aliasPreview">Bitte zuerst deine Basis-E-Mail im Tab „Autofill-Bookmarklet“ eintragen.</div>
+        <button class="btn btn-primary" id="copyAliasBtn" type="button">📋 Alias kopieren</button>
+      </div>
+
+      <div class="panel-box">
+        <h2>✅ Anti-Datenklau-Regeln im Live-Feed</h2>
+        <p>• Bekannte Lead-Broker- &amp; Sponsoren-Domains werden serverseitig in <code>/api/deals</code> automatisch verworfen.<br/>
+        • Aktionen mit Kaufpflicht, 01379-/0900-Hotlines oder Zeitschriften-Abos werden ausgefiltert.<br/>
+        • Alle persönlichen Daten bleiben ausschließlich lokal in deinem Browser (<code>localStorage</code>).</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORE_KEY = 'gewinnspiel_cockpit_vercel_v1';
+    const SEED_DEALS = [{"id": "t1_01", "title": "auto motor und sport: Leserwahl BEST CARS 2027 (3 E-Autos)", "host": "auto motor und sport", "url": "https://www.auto-motor-und-sport.de/verkehr/leserwahl-best-cars-2027-waehlen-sie-hier-die-besten-autos-des-jahres/", "category": "Leserwahl/High-EV", "value": 200000, "endDate": "2027-01-31", "effort": "mittel", "ev": "hoch", "notes": "Verlagsgruppe Motor Presse Stuttgart. 3 E-Autos im Gesamtwert über 200.000 €. Keine Kaufpflicht."}, {"id": "t1_02", "title": "AUDIO+stereoplay Leserwahl 2027 (HiFi-Preise)", "host": "connect / AUDIO+stereoplay", "url": "https://www.connect.de/ratgeber/leserwahl-audio-stereoplay-2027-preise-gesamtwert-75000-euro-hifi-3214216.html", "category": "Leserwahl/High-EV", "value": 75000, "endDate": "2027-01-11", "effort": "mittel", "ev": "hoch", "notes": "Gesamtwert 75.000 € an HiFi- & Audio-Preisen. Teilnahmeschluss 11.01.2027."}, {"id": "t1_03", "title": "MOTORRAD-Leserwahl 2027 (Ducati, Kawasaki, KTM od. Triumph)", "host": "MOTORRAD", "url": "https://www.motorradonline.de/motorraeder/motorrad-leserwahl-2027-abstimmen-und-motorrad-gewinnen/", "category": "Leserwahl/High-EV", "value": 30000, "endDate": "2027-01-17", "effort": "mittel", "ev": "hoch", "notes": "Preise über 30.000 € inkl. Wunsch-Motorrad als Hauptgewinn. Bis 17.01.2027."}, {"id": "t1_04", "title": "GÜMA Wohnwagen-Gewinnspiel 2027 (Dethleffs c-joy Active 480 QLK)", "host": "GÜMA Caravan", "url": "https://www.guema-caravan.de/ratgeber/teilnahmebedingungen-wohnwagen-gewinnspiel-2027/", "category": "Reisen & Lifestyle", "value": 24877, "endDate": "2027-02-28", "effort": "mittel", "ev": "hoch", "notes": "Neufahrzeug im Wert von 24.877 €, Teilnahme kostenlos (YouTube/Instagram). Bis 28.02.2027."}, {"id": "t1_05", "title": "Kaufland Silvester-Gewinnspiel: 100× 200 € Geschenkkarte", "host": "Kaufland (Milka/TUC/Oreo)", "url": "https://filiale.kaufland.de/highlights/gewinnspiele/silvester.html", "category": "Handel & Marken", "value": 20000, "endDate": "2027-01-10", "effort": "schnell", "ev": "hoch", "notes": "100 Gewinner à 200 € (sehr gute Trefferquote!). Bis 10.01.2027."}, {"id": "t1_06", "title": "Tchibo × Circus-Theater Roncalli: 24 VIP-Logen-Pakete (inkl. Hannover)", "host": "Tchibo", "url": "https://www.tchibo.de/c/roncalli-gewinnspiel", "category": "Regional & Kultur", "value": 9600, "endDate": "2027-02-02", "effort": "schnell", "ev": "hoch", "notes": "4 Pakete je Stadt (u. a. Hannover): 4 Balkonloge-Tickets + VIP-Tisch + Backstage. Newsletter nötig, bis 02.02.2027."}, {"id": "t1_07", "title": "BUNTE: 6 Nächte Relais & Châteaux Spa-Hotel Jagdhof Tirol + 300 €", "host": "BUNTE", "url": "https://www.bunte.de/family/reisen/gewinne-eine-reise-ins-relais-chateaux-spa-hotel-jagdhof_8d77ef99-5b06-449c-8fe0-5767f6f8c43c.html", "category": "Reisen & Lifestyle", "value": 3500, "endDate": "2027-01-06", "effort": "schnell", "ev": "hoch", "notes": "6 ÜN mit Halbpension für 2 Pers. + 300 € Anreise. Stichwort: Relais & Châteaux Spa Hotel Jagdhof. Bis 06.01.2027 (11 Uhr)."}, {"id": "t1_08", "title": "BUNTE: Royaler Luxusurlaub im Ansitz Steinbock (Südtirol)", "host": "BUNTE", "url": "https://www.bunte.de/family/reisen/bunte-gewinnspiel-royaler-luxusurlaub-fuer-gourmets-und-geniesser_435565dd-4f46-4c79-a2d0-1b54961d64e5.html", "category": "Reisen & Lifestyle", "value": 2500, "endDate": "2027-04-14", "effort": "schnell", "ev": "hoch", "notes": "Gourmet-Luxusurlaub in Villanders/Südtirol. Stichwort: Ansitz Steinbock. Bis 14.04.2027."}, {"id": "t1_09", "title": "promobil Leserwahl: Stellplätze des Jahres 2027 (Sachpreise)", "host": "promobil", "url": "https://www.promobil.de/touren/stellplaetze-des-jahres-2027-leserwahl-waehlen-und-gewinnen/", "category": "Leserwahl/High-EV", "value": 2500, "endDate": "2027-01-18", "effort": "mittel", "ev": "hoch", "notes": "Seriöse Motor-Presse-Leserwahl mit Camping-/Reisemobil-Sachpreisen. Bis 18.01.2027."}, {"id": "t1_10", "title": "essen & trinken: Auszeit im Benen-Diken-Hof (Sylt)", "host": "essen & trinken", "url": "https://aktion.essen-und-trinken.de/lp/themes/benen-diken-hof_gws_2026/", "category": "Reisen & Lifestyle", "value": 1500, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Deutsche Medien-Manufaktur, reines Online-Formular. Endet bald: 03.01.2027!"}, {"id": "t1_11", "title": "AUTO BILD CLUB: Thule Arcos XL ParkSecure Heckbox", "host": "AUTO BILD CLUB", "url": "https://club.autobild.de/gewinnspiele-aktionen/Gewinnen-Sie-eine-Heckbox-von-Thule", "category": "Tech & Gaming", "value": 1400, "endDate": "2027-02-07", "effort": "schnell", "ev": "hoch", "notes": "Kostenlose Teilnahme im AUTO BILD CLUB. Bis 07.02.2027."}, {"id": "t1_12", "title": "COMPUTER BILD VIP-Club: Breville AutoLuxe Kaffeevollautomat", "host": "COMPUTER BILD", "url": "https://vip-club.computerbild.de/gewinnspiele-aktionen/Gewinnen-Sie-einen-Kaffeevollautomaten-von-Breville", "category": "Tech & Gaming", "value": 1000, "endDate": "2027-01-10", "effort": "schnell", "ev": "hoch", "notes": "Kostenloses Gewinnspiel im COMPUTER BILD VIP-Club. Bis 10.01.2027."}, {"id": "t1_13", "title": "AUTO BILD CLUB: FALKEN WILDPEAK Reifensatz", "host": "AUTO BILD CLUB", "url": "https://club.autobild.de/gewinnspiele-aktionen/Gewinnen-Sie-einen-FALKEN-WILDPEAK-Reifensatz", "category": "Handel & Marken", "value": 700, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Kompletter Reifensatz von FALKEN. Endet bald: 03.01.2027!"}, {"id": "t1_14", "title": "freundin Heft 1&2/2027: Große Magazin-Gewinnspiele", "host": "freundin", "url": "https://www.freundin.de/lifestyle/gewinnspiele/gewinnspiele-heft-122027-freundinde", "category": "Reisen & Lifestyle", "value": 1000, "endDate": "2027-01-15", "effort": "schnell", "ev": "mittel", "notes": "Klassisches Verlags-Formular (Burda/freundin). Bis 15.01.2027."}, {"id": "t1_15", "title": "MÜLLER Lifestyle-Gewinnspiel", "host": "MÜLLER Drogerie", "url": "https://www.mueller.de/aktuelles/gewinnspiele/gewinnspiel-lifestyle/", "category": "Handel & Marken", "value": 500, "endDate": "2027-01-15", "effort": "schnell", "ev": "mittel", "notes": "Direktes Händler-Formular auf mueller.de (kein Datenbroker). Bis 15.01.2027."}, {"id": "t1_16", "title": "Gameswelt: Most Wanted 2027 Abstimmung & Technik/Games-Preise", "host": "Gameswelt", "url": "https://www.gameswelt.de/gameswelt-de/gewinnspiel/stimmt-ab-und-gewinnt-tolle-preise-335707", "category": "Tech & Gaming", "value": 500, "endDate": "2027-01-11", "effort": "schnell", "ev": "mittel", "notes": "Kurze Gaming-Abstimmung. Teilnahmeschluss 11.01.2027, 10:00 Uhr."}, {"id": "t1_17", "title": "ELLE: Design-Hocker Artek Zebra Stool 60", "host": "ELLE", "url": "https://www.elle.de/gewinnspiel-artek", "category": "Reisen & Lifestyle", "value": 450, "endDate": "2027-01-08", "effort": "schnell", "ev": "mittel", "notes": "Direktes ELLE-Formular, hochwertiger Design-Klassiker. Bis 08.01.2027."}, {"id": "t1_18", "title": "InStyle × Niche Beauty Lab: 5× Barrier Repair Set (à 75 €)", "host": "InStyle", "url": "https://www.instyle.de/beauty/gewinne-barrier-repair-set-von-niche-beauty-lab", "category": "Reisen & Lifestyle", "value": 375, "endDate": "2027-01-04", "effort": "schnell", "ev": "mittel", "notes": "5 Gewinner, schnelles Verlags-Formular. Bis 04.01.2027."}, {"id": "t1_19", "title": "GAME7DAYS Türchen 24: Teufel CAGE Pro Victrix & Battlefield 6", "host": "GAME7DAYS", "url": "https://game7days.de/2026/12/24/adventskalender-2026-tuerchen-24-weihnachtsfinale/", "category": "Tech & Gaming", "value": 350, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Alle 24 Adventskalender-Türchen bleiben bis 03.01.2027 offen! Wunschgewinn wählen."}, {"id": "t1_20", "title": "GAME7DAYS Türchen 08: Yale Linus L2 Smart Lock (+ Keypad/Bridge)", "host": "GAME7DAYS", "url": "https://game7days.de/2026/12/08/adventskalender-2026-tuerchen-08-smarte-tuerschloesser-von-yale/", "category": "Tech & Gaming", "value": 300, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Smarte Türschlösser von Yale, schnelles Formular. Bis 03.01.2027."}, {"id": "t1_21", "title": "Rindchen's Weinkontor: 5× Blockbuster-Weinpaket (50 Jahre Jubiläum)", "host": "Rindchen's Weinkontor", "url": "https://www.rindchen.de/angebote/angebote/jubilaeumsangebot-januar/", "category": "Handel & Marken", "value": 300, "endDate": "2027-01-31", "effort": "schnell", "ev": "mittel", "notes": "5 Weinpakete (Rot oder Weiß wählbar) vom Hamburger Traditions-Weinhändler. Bis 31.01.2027."}, {"id": "t1_22", "title": "AUTO BILD CLUB: STEINEL PRO HM 2120 Wrap Set", "host": "AUTO BILD CLUB", "url": "https://club.autobild.de/gewinnspiele-aktionen/Gewinnen-Sie-ein-STEINEL-Tools-PRO-HM-2120-Wrap-Set", "category": "Tech & Gaming", "value": 250, "endDate": "2027-01-31", "effort": "schnell", "ev": "mittel", "notes": "Profi-Heißluftgebläse-Set. Kostenlose Teilnahme bis 31.01.2027."}, {"id": "t1_23", "title": "COMPUTER BILD VIP-Club: STEINEL GlueMatic 7011 KF", "host": "COMPUTER BILD", "url": "https://vip-club.computerbild.de/gewinnspiele-aktionen/Gewinnen-Sie-eine-STEINEL-Tools-GlueMatic", "category": "Tech & Gaming", "value": 150, "endDate": "2027-01-10", "effort": "schnell", "ev": "mittel", "notes": "Heißklebepistole-Set von STEINEL. Bis 10.01.2027."}, {"id": "t1_24", "title": "SteinTherme Bad Belzig: 25-Jahre-Gewinnspiel „Einfach mal wir zwei“", "host": "SteinTherme Bad Belzig", "url": "https://www.steintherme.de/25-jahre-gewinnspiel.php", "category": "Reisen & Lifestyle", "value": 200, "endDate": "2027-01-15", "effort": "schnell", "ev": "mittel", "notes": "Kostenlose Teilnahme ohne Kaufpflicht. Bis 15.01.2027."}, {"id": "t1_25", "title": "Celler Presse: 3 lokale Buch- & Wimmelbuch-Verlosungen (Celle)", "host": "Celler Presse", "url": "https://celler-presse.de/category/verlosungen/", "category": "Regional & Kultur", "value": 90, "endDate": "2027-01-10", "effort": "schnell", "ev": "hoch", "notes": "Sehr kleine lokale Teilnehmerzahl (Celle) = hoher Gewinn-EV! Läuft bis 03.01. bzw. 10.01.2027."}];
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.deals)) return parsed;
+        }
+      } catch {}
+      return {
+        deals: SEED_DEALS.map(d => ({ ...d, status: 'open' })),
+        profile: { first: '', last: '', email: '', street: '', zip: '', city: '' },
+        lastSync: ''
+      };
+    }
+
+    let store = loadStore();
+    let statusFilter = 'open';
+
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    async function copyText(txt, okMsg = 'Kopiert 📋') {
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast(okMsg);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+        showToast(okMsg);
+      }
+    }
+
+    function slugify(str) {
+      return String(str || 'gewinnspiel').toLowerCase()
+        .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+        .replace(/[^a-z0-9]+/g, '').slice(0, 18) || 'aktion';
+    }
+
+    function buildAliasForHost(hostName) {
+      const base = (store.profile.email || '').trim();
+      const mode = document.getElementById('aliasMode')?.value || 'plus';
+      const tag = slugify(hostName);
+      if (!base || !base.includes('@')) return '';
+      const [local, domain] = base.split('@');
+      if (mode === 'catchall') return `${tag}@${domain}`;
+      return `${local.split('+')[0]}+${tag}@${domain}`;
+    }
+
+    function fmtEuro(n) {
+      return new Intl.NumberFormat('de-DE').format(Math.round(Number(n) || 0)) + ' €';
+    }
+
+    function fmtDateDe(iso) {
+      if (!iso) return 'offen';
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
+    }
+
+    function daysUntil(iso) {
+      if (!iso) return 999;
+      const t = Date.parse(iso + 'T23:59:59');
+      if (!Number.isFinite(t)) return 999;
+      return Math.ceil((t - Date.now()) / (1000 * 60 * 60 * 24));
+    }
+
+    function normalizeUrlKey(u) {
+      return String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+    }
+
+    function mergeIncomingDeals(incoming) {
+      const byUrl = new Map(store.deals.map(d => [normalizeUrlKey(d.url), d]));
+      let added = 0;
+      for (const item of incoming) {
+        if (!item || !item.url) continue;
+        const key = normalizeUrlKey(item.url);
+        if (byUrl.has(key)) continue;
+        let fallbackHost = 'Unbekannt';
+        try { fallbackHost = new URL(item.url).hostname.replace(/^www\./, ''); } catch {}
+        const entry = {
+          id: item.id || ('imp_' + Math.random().toString(36).slice(2, 10)),
+          title: item.title || item.url,
+          host: item.host || fallbackHost,
+          url: item.url,
+          category: item.category || 'Handel & Marken',
+          value: Number(item.value) || 100,
+          endDate: item.endDate || '',
+          effort: item.effort || 'schnell',
+          ev: item.ev || 'mittel',
+          notes: item.notes || '',
+          isLive: Boolean(item.isLive),
+          status: 'open'
+        };
+        store.deals.push(entry);
+        byUrl.set(key, entry);
+        added++;
+      }
+      saveStore();
+      return added;
+    }
+
+    function renderCockpit() {
+      const openDeals = store.deals.filter(d => d.status === 'open');
+      const doneDeals = store.deals.filter(d => d.status === 'done');
+
+      document.getElementById('kpiOpen').textContent = String(openDeals.length);
+      document.getElementById('kpiPool').textContent = fmtEuro(openDeals.reduce((s, d) => s + (Number(d.value) || 0), 0));
+      document.getElementById('kpiDone').textContent = String(doneDeals.length);
+      document.getElementById('kpiDoneVal').textContent = fmtEuro(doneDeals.reduce((s, d) => s + (Number(d.value) || 0), 0));
+
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const cat = document.getElementById('catSelect').value;
+      const sort = document.getElementById('sortSelect').value;
+
+      const list = store.deals.filter(d => {
+        if (statusFilter !== 'all' && d.status !== statusFilter) return false;
+        if (cat !== 'ALL' && d.category !== cat) return false;
+        if (q && !`${d.title} ${d.host} ${d.notes} ${d.category}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const evRank = { hoch: 3, mittel: 2, niedrig: 1 };
+      list.sort((a, b) => {
+        if (sort === 'end_asc') {
+          return (a.endDate || '9999-99-99').localeCompare(b.endDate || '9999-99-99');
+        }
+        if (sort === 'val_desc') {
+          return (Number(b.value) || 0) - (Number(a.value) || 0);
+        }
+        const diff = (evRank[b.ev] || 1) - (evRank[a.ev] || 1);
+        if (diff !== 0) return diff;
+        return (Number(b.value) || 0) - (Number(a.value) || 0);
+      });
+
+      document.getElementById('visibleCountText').textContent = `${list.length} von ${store.deals.length} angezeigt`;
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = '';
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="panel-box" style="grid-column:1/-1; text-align:center;"><p style="margin:0;">Keine Gewinnspiele für diesen Filter.</p></div>';
+        return;
+      }
+
+      for (const d of list) {
+        const card = document.createElement('article');
+        card.className = 'card' + (d.status === 'done' ? ' is-done' : '');
+        const rem = daysUntil(d.endDate);
+        const urgentBadge = rem <= 5 && rem >= 0 ? `<span class="badge urgent">⏳ noch ${rem} T.</span>` : '';
+        const liveBadge = d.isLive ? '<span class="badge live">LIVE</span>' : '';
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="badges">
+              <span class="badge ev-${d.ev || 'mittel'}">EV: ${(d.ev || 'mittel').toUpperCase()}</span>
+              <span class="badge">${d.category || 'Allgemein'}</span>
+              ${urgentBadge}${liveBadge}
+            </div>
+            <span class="val-tag">${fmtEuro(d.value)}</span>
+          </div>
+          <h3></h3>
+          <div class="card-meta"></div>
+          <div class="card-actions"></div>
+        `;
+        card.querySelector('h3').textContent = d.title;
+        card.querySelector('.card-meta').textContent = `${d.host} · bis ${fmtDateDe(d.endDate)}${d.notes ? ' — ' + d.notes : ''}`;
+
+        const act = card.querySelector('.card-actions');
+
+        const openA = document.createElement('a');
+        openA.className = 'btn btn-primary btn-sm';
+        openA.href = d.url;
+        openA.target = '_blank';
+        openA.rel = 'noopener noreferrer';
+        openA.textContent = '↗ Öffnen';
+        act.appendChild(openA);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-sm';
+        copyBtn.textContent = '📋 URL';
+        copyBtn.onclick = () => copyText(d.url, 'URL kopiert 📋');
+        act.appendChild(copyBtn);
+
+        const aliasBtn = document.createElement('button');
+        aliasBtn.type = 'button';
+        aliasBtn.className = 'btn btn-amber btn-sm';
+        aliasBtn.textContent = '📧 Alias';
+        aliasBtn.onclick = () => {
+          const a = buildAliasForHost(d.host);
+          if (!a) { showToast('Erst Basis-E-Mail im Tab „Autofill“ eintragen'); return; }
+          copyText(a, `Alias kopiert: ${a}`);
+        };
+        act.appendChild(aliasBtn);
+
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'btn btn-sm';
+        doneBtn.textContent = d.status === 'done' ? '↩ Offen' : '✓ Erledigt';
+        doneBtn.onclick = () => {
+          d.status = d.status === 'done' ? 'open' : 'done';
+          saveStore(); renderCockpit();
+          showToast(d.status === 'done' ? 'Im Lostopf markiert 🎯' : 'Wieder auf offen gesetzt');
+        };
+        act.appendChild(doneBtn);
+
+        const ignBtn = document.createElement('button');
+        ignBtn.type = 'button';
+        ignBtn.className = 'btn btn-danger btn-sm';
+        ignBtn.textContent = d.status === 'ignored' ? '↩' : '✕';
+        ignBtn.title = d.status === 'ignored' ? 'Wieder einblenden' : 'Ausblenden';
+        ignBtn.onclick = () => {
+          d.status = d.status === 'ignored' ? 'open' : 'ignored';
+          saveStore(); renderCockpit();
+        };
+        act.appendChild(ignBtn);
+
+        grid.appendChild(card);
+      }
+    }
+
+    function buildBookmarkletCode(profile) {
+      const pJson = JSON.stringify(profile);
+      const body = [
+        '(function(){',
+        'const p=' + pJson + ';',
+        'const setVal=(el,v)=>{if(!v||el.value)return;const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");if(d&&d.set)d.set.call(el,v);else el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));};',
+        'const host=(location.hostname||"").replace(/^www\\./,"").split(".")[0].replace(/[^a-z0-9]/gi,"");',
+        'const email=(p.email&&p.email.includes("@")&&host)?p.email.split("@")[0].split("+")[0]+"+"+host+"@"+p.email.split("@")[1]:p.email;',
+        'let n=0;',
+        'document.querySelectorAll("input").forEach(el=>{',
+        'const t=(el.type||"text").toLowerCase();',
+        'if(["hidden","submit","button","checkbox","radio","file","password"].includes(t)||el.disabled||el.readOnly)return;',
+        'const h=((el.name||"")+" "+(el.id||"")+" "+(el.placeholder||"")+" "+(el.autocomplete||"")).toLowerCase();',
+        'let v="";',
+        'if(t==="email"||h.includes("mail"))v=email;',
+        'else if(h.includes("vorname")||h.includes("first")||h.includes("given"))v=p.first;',
+        'else if(h.includes("nachname")||h.includes("last")||h.includes("family")||h.includes("sur"))v=p.last;',
+        'else if(h.includes("name")&&!h.includes("user"))v=(p.first+" "+p.last).trim();',
+        'else if(h.includes("stra")||h.includes("street")||h.includes("addr"))v=p.street;',
+        'else if(h.includes("plz")||h.includes("zip")||h.includes("post"))v=p.zip;',
+        'else if(h.includes("ort")||h.includes("city")||h.includes("stadt"))v=p.city;',
+        'if(v){setVal(el,v);n++;}',
+        '});',
+        'alert("Gewinnspiel-Autofill: "+n+" Felder ausgefüllt (Newsletter-Haken bleiben aus).");',
+        '})();'
+      ].join('');
+      return 'javascript:' + encodeURIComponent(body);
+    }
+
+    function syncProfileUi() {
+      const p = store.profile;
+      document.getElementById('pfFirst').value = p.first || '';
+      document.getElementById('pfLast').value = p.last || '';
+      document.getElementById('pfEmail').value = p.email || '';
+      document.getElementById('pfStreet').value = p.street || '';
+      document.getElementById('pfZip').value = p.zip || '';
+      document.getElementById('pfCity').value = p.city || '';
+      document.getElementById('bookmarkletAnchor').href = buildBookmarkletCode(p);
+      updateAliasPreview();
+    }
+
+    function updateAliasPreview() {
+      const vendor = document.getElementById('aliasVendor').value || 'kaufland';
+      const alias = buildAliasForHost(vendor);
+      document.getElementById('aliasPreview').textContent = alias || 'Bitte zuerst deine Basis-E-Mail im Tab „Autofill-Bookmarklet“ eintragen.';
+    }
+
+    async function syncLiveFeed() {
+      const btn = document.getElementById('syncLiveBtn');
+      btn.disabled = true; btn.textContent = '⏳ Lade Live-Feed...';
+      try {
+        const res = await fetch('/api/deals', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const added = mergeIncomingDeals(data.deals || []);
+        store.lastSync = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        saveStore();
+        const okSources = (data.sources || []).filter(s => s.ok).length;
+        document.getElementById('feedInfoText').textContent =
+          `Live-Sync ${store.lastSync} Uhr · ${okSources}/${(data.sources || []).length} Quellen aktiv · ${added} neu geladen · Spam-Blacklist aktiv.`;
+        renderCockpit();
+        showToast(added > 0 ? `${added} frische Gewinnspiele geladen 🎯` : 'Alle Live-Gewinnspiele sind bereits aktuell ✓');
+      } catch {
+        showToast('Live-Feed nur nach Vercel-Deploy aktiv (Startdaten sind geladen)');
+      } finally {
+        btn.disabled = false; btn.textContent = '🔄 Live-Feed laden';
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        document.getElementById('tab-' + b.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('#statusPills .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#statusPills .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        statusFilter = p.dataset.status;
+        renderCockpit();
+      });
+    });
+    document.getElementById('searchInput').addEventListener('input', renderCockpit);
+    document.getElementById('catSelect').addEventListener('change', renderCockpit);
+    document.getElementById('sortSelect').addEventListener('change', renderCockpit);
+    document.getElementById('syncLiveBtn').addEventListener('click', syncLiveFeed);
+
+    [['pfFirst','first'],['pfLast','last'],['pfEmail','email'],['pfStreet','street'],['pfZip','zip'],['pfCity','city']].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        store.profile[key] = e.target.value;
+        saveStore();
+        document.getElementById('bookmarkletAnchor').href = buildBookmarkletCode(store.profile);
+        updateAliasPreview();
+      });
+    });
+    document.getElementById('copyBookmarkletBtn').addEventListener('click', () => {
+      copyText(buildBookmarkletCode(store.profile), 'Bookmarklet-Code kopiert 📋');
+    });
+
+    document.getElementById('runSandboxBtn').addEventListener('click', () => {
+      const p = store.profile;
+      const form = document.getElementById('sandboxForm');
+      form.querySelector('[name="first_name"]').value = p.first || 'Max';
+      form.querySelector('[name="last_name"]').value = p.last || 'Mustermann';
+      form.querySelector('[name="email"]').value = buildAliasForHost('sandbox') || p.email || 'max+sandbox@gmail.com';
+      form.querySelector('[name="street"]').value = p.street || 'Musterstraße 12';
+      form.querySelector('[name="zip"]').value = p.zip || '29221';
+      form.querySelector('[name="city"]').value = p.city || 'Celle';
+      showToast('Sandbox befüllt · Newsletter-Haken bleibt sicher aus ✓');
+    });
+    document.getElementById('resetSandboxBtn').addEventListener('click', () => document.getElementById('sandboxForm').reset());
+
+    document.getElementById('aliasVendor').addEventListener('input', updateAliasPreview);
+    document.getElementById('aliasMode').addEventListener('change', updateAliasPreview);
+    document.getElementById('copyAliasBtn').addEventListener('click', () => {
+      const a = buildAliasForHost(document.getElementById('aliasVendor').value || 'kaufland');
+      if (!a) { showToast('Erst Basis-E-Mail eintragen'); return; }
+      copyText(a, `Alias kopiert: ${a}`);
+    });
+
+    document.getElementById('openImportBtn').addEventListener('click', () => document.getElementById('importModal').classList.add('open'));
+    document.getElementById('closeImportBtn').addEventListener('click', () => document.getElementById('importModal').classList.remove('open'));
+    document.getElementById('runImportBtn').addEventListener('click', () => {
+      const raw = (document.getElementById('importText').value || '').trim();
+      if (!raw) return;
+      let items = [];
+      if (raw.startsWith('[') || raw.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(raw);
+          items = Array.isArray(parsed) ? parsed : (parsed.deals || [parsed]);
+        } catch {
+          showToast('Ungültiges JSON-Format'); return;
+        }
+      } else {
+        items = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.startsWith('http://') || l.startsWith('https://')).map(url => ({ url }));
+      }
+      const added = mergeIncomingDeals(items);
+      document.getElementById('importText').value = '';
+      document.getElementById('importModal').classList.remove('open');
+      renderCockpit();
+      showToast(`${added} neue Gewinnspiele importiert ✅`);
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `gewinnspiel-cockpit-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click(); URL.revokeObjectURL(url);
+      showToast('Backup heruntergeladen ⬇️');
+    });
+
+    syncProfileUi();
+    renderCockpit();
+  </script>
+</body>
+</html>

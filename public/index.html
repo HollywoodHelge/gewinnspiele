@@ -358,7 +358,7 @@
   <div class="wrap">
     <header class="topbar">
       <div class="brand">
-        <h1>🎯 Gewinnspiel-Cockpit <span style="font-size:12px; color:var(--emerald); font-weight:800;">v2.0</span></h1>
+        <h1>🎯 Gewinnspiel-Cockpit <span style="font-size:12px; color:var(--emerald); font-weight:800;">v2.1</span></h1>
         <p>Sprint-Modus · EV/Min.-Ranking · Gmail-Web-Turbo · Chrome-Extension Live-Sync</p>
       </div>
       <div class="top-actions">
@@ -878,7 +878,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.remove('show'), 2300);
+      window._t = setTimeout(() => el.classList.remove('show'), 4200);
     }
 
     async function copyText(txt, okMsg = 'Kopiert 📋') {
@@ -1579,6 +1579,8 @@
 
     /* ================= CHROME EXTENSION LIVE BRIDGE (v2.0) ================= */
     let extensionConnected = false;
+    let extensionVersion = '';
+    let pendingSprintFallbackTimer = null;
 
     function buildExtensionSyncPayload() {
       const itemsIndex = [];
@@ -1629,8 +1631,25 @@
       const msg = event.data;
 
       if (msg.type === 'GC_EXT_HELLO') {
-        setExtensionConnectedUi(true, msg.version || '1.0');
+        extensionVersion = String(msg.version || '1.0');
+        setExtensionConnectedUi(true, extensionVersion);
         pushStateToExtension();
+        return;
+      }
+
+      if (msg.type === 'GC_EXT_TABS_OPENED') {
+        if (pendingSprintFallbackTimer) {
+          clearTimeout(pendingSprintFallbackTimer);
+          pendingSprintFallbackTimer = null;
+        }
+        const opened = Number(msg.opened) || 0;
+        const total = Number(msg.total) || 0;
+        const subEl = document.getElementById('sprintSubText');
+        const txt = opened > 0
+          ? `✓ ${opened}/${total} Tabs per Extension geöffnet → Alt+G · Enter · Strg+W`
+          : '⚠️ Extension konnte keine Tabs öffnen — bitte Seite neu laden.';
+        if (subEl) subEl.textContent = txt;
+        showToast(txt);
         return;
       }
 
@@ -1700,35 +1719,74 @@
       }
     });
 
-    /* ================= SPRINT BATCH LAUNCHER ================= */
+    /* ================= SPRINT BATCH LAUNCHER (v2.1: Extension-first + Clean Fallback) ================= */
+    function openUrlsViaWindowFallback(urls) {
+      let opened = 0;
+      for (const target of urls) {
+        try {
+          const win = window.open(target, '_blank');
+          if (win) {
+            try { win.opener = null; } catch {}
+            opened++;
+          }
+        } catch {}
+      }
+      const subEl = document.getElementById('sprintSubText');
+      let msg = '';
+      if (opened === 0) {
+        msg = '⚠️ Pop-up-Blocker hat alle Tabs blockiert! Extension auf v1.1 aktualisieren oder oben rechts Pop-ups erlauben.';
+      } else if (opened < urls.length) {
+        msg = `⚠️ Nur ${opened}/${urls.length} Tabs geöffnet (Pop-up-Blocker aktiv — Extension v1.1 öffnet alle ohne Blocker).`;
+      } else {
+        msg = `🚀 Sprint gestartet: ${opened} Tabs offen → Strg+Tab · Alt+G · Enter · Strg+W`;
+      }
+      if (subEl) subEl.textContent = msg;
+      showToast(msg);
+    }
+
     function launchSprintBatch(isCrosswords = false) {
       const n = Number(document.getElementById('sprintBatchSize')?.value || 5);
       const queue = isCrosswords
         ? (store.crosswords || []).filter(c => c.status !== 'done' && !isExpiredDateClient(c.endDate) && (c.solution || '').trim().length > 0).slice(0, n)
         : (window._lastSortedOpenDeals || []).slice(0, n);
 
+      const subEl = document.getElementById('sprintSubText');
       if (queue.length === 0) {
-        showToast(isCrosswords ? 'Keine gelösten Rätsel in der Queue' : 'Keine offenen Gewinnspiele in der Queue');
+        const emptyMsg = isCrosswords ? 'Keine gelösten Rätsel in der Queue' : 'Keine offenen Gewinnspiele in der Queue';
+        if (subEl && !isCrosswords) subEl.textContent = emptyMsg;
+        showToast(emptyMsg);
         return;
       }
 
-      let opened = 0;
+      const urls = [];
       for (const item of queue) {
         const target = (item.entryEmail && item.entryEmail.trim())
           ? buildGmailWebUrl(item, isCrosswords)
           : (item.entryUrl || item.url);
-        if (!target) continue;
-        const win = window.open(target, '_blank', 'noopener,noreferrer');
-        if (win) opened++;
+        if (target && (target.startsWith('http://') || target.startsWith('https://'))) {
+          urls.push(target);
+        }
+      }
+      if (urls.length === 0) {
+        showToast('Keine gültigen URLs in der Queue');
+        return;
       }
 
-      if (opened === 0) {
-        showToast('⚠️ Pop-ups blockiert! Bitte oben in der Browser-Adressleiste Pop-ups für diese Seite erlauben.');
-      } else if (opened < queue.length) {
-        showToast(`🚀 ${opened}/${queue.length} Tabs geöffnet (Pop-up-Blocker für alle ${queue.length} erlauben)`);
-      } else {
-        showToast(`🚀 Sprint gestartet: ${opened} Tabs offen → Strg+Tab · Alt+G · Enter!`);
+      // Preferred path: Chrome Extension v1.1+ opens tabs natively via chrome.tabs.create (0% pop-up blocker!)
+      const hasExtTabOpener = extensionConnected && parseFloat(extensionVersion || '0') >= 1.1;
+      if (hasExtTabOpener) {
+        if (subEl) subEl.textContent = `⏳ Öffne ${urls.length} Tabs über Extension...`;
+        window.postMessage({ source: 'GC_COCKPIT', type: 'GC_COCKPIT_OPEN_TABS', urls }, '*');
+        if (pendingSprintFallbackTimer) clearTimeout(pendingSprintFallbackTimer);
+        pendingSprintFallbackTimer = setTimeout(() => {
+          pendingSprintFallbackTimer = null;
+          openUrlsViaWindowFallback(urls);
+        }, 900);
+        return;
       }
+
+      // Fallback when Extension is offline or still on v1.0
+      openUrlsViaWindowFallback(urls);
     }
 
     function switchTab(tabId) {

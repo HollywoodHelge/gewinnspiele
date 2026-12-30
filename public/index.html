@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-gc-cockpit="2.0">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -187,6 +187,38 @@
     .badge.community {
       background: rgba(16, 185, 129, 0.14); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.35);
     }
+    .badge.evmin {
+      background: rgba(245, 158, 11, 0.14); color: #FDE68A; border: 1px solid rgba(245, 158, 11, 0.32);
+    }
+    .ext-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 36px; padding: 0 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      border: 1px solid rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.11); color: #FCD34D;
+      cursor: pointer;
+    }
+    .ext-pill.connected {
+      border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.14); color: #6EE7B7;
+    }
+    .sprint-bar {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sprint-info { display: flex; flex-direction: column; gap: 3px; }
+    .sprint-info strong { font-size: 14px; }
+    .sprint-info span { font-size: 12px; color: var(--muted); }
+    .sprint-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-gmail {
+      background: rgba(239, 68, 68, 0.16); color: #FECACA; border-color: rgba(239, 68, 68, 0.42);
+    }
+    .btn-gmail:hover { background: rgba(239, 68, 68, 0.25); }
     .source-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-top: 10px;
     }
@@ -326,10 +358,11 @@
   <div class="wrap">
     <header class="topbar">
       <div class="brand">
-        <h1>🎯 Gewinnspiel-Cockpit <span style="font-size:12px; color:var(--emerald); font-weight:800;">v1.4</span></h1>
-        <p>Live-Foren &amp; Reddit-Aggregator · Auto-Lösungswort &amp; PDF-E-Mail · Paywall-Reader · High-EV-Filter</p>
+        <h1>🎯 Gewinnspiel-Cockpit <span style="font-size:12px; color:var(--emerald); font-weight:800;">v2.0</span></h1>
+        <p>Sprint-Modus · EV/Min.-Ranking · Gmail-Web-Turbo · Chrome-Extension Live-Sync</p>
       </div>
       <div class="top-actions">
+        <button class="ext-pill" id="extStatusPill" type="button" title="Status der Gewinnspiel-Turbo Chrome-Extension">🧩 Extension nicht verbunden</button>
         <button class="btn btn-primary" id="syncLiveBtn" type="button">🔄 Live-Feed laden</button>
         <button class="btn" id="openImportBtn" type="button">📥 Import</button>
         <button class="btn" id="exportBtn" type="button">⬇️ Backup</button>
@@ -347,12 +380,27 @@
     <!-- TAB 1: HIGH-EV GEWINNSPIELE -->
     <section class="tab-panel active" id="tab-cockpit">
       <div class="rule-strip">
-        <span>🚫 <strong>Strenger High-EV-Filter (v1.3):</strong></span>
+        <span>🚫 <strong>Live-Filter (v1.5):</strong></span>
         <span>✕ Abgelaufene</span>
         <span>✕ Kundennummer / Stadtwerke</span>
         <span>✕ BILD / Login / Heftkauf</span>
-        <span>✕ Bücher / Zirkus / Low-EV (&lt;200 €)</span>
-        <span>✓ Übertragbare Top-Events (GOP/Musical)</span>
+        <span>✕ Bücher / Zirkus / Kleinkram (&lt;50 €)</span>
+        <span>✓ Negationssicher &amp; 1-Klick-Lösung/Mail</span>
+      </div>
+
+      <div class="sprint-bar">
+        <div class="sprint-info">
+          <strong>🚀 Tages-Sprint (Akkord-Modus)</strong>
+          <span id="sprintSubText">Öffnet die Top-5 nach EV/Minute in Tabs → Strg+Tab · Alt+G · Enter · Strg+W</span>
+        </div>
+        <div class="sprint-actions">
+          <select id="sprintBatchSize" style="height:34px; padding:0 10px; font-size:12px;">
+            <option value="3">3 Tabs</option>
+            <option value="5" selected>5 Tabs</option>
+            <option value="8">8 Tabs</option>
+          </select>
+          <button class="btn btn-primary" id="launchSprintBtn" type="button">🚀 Nächste 5 öffnen</button>
+        </div>
       </div>
 
       <div class="kpis">
@@ -374,12 +422,13 @@
             <option value="Events (übertragbar)">Events (GOP / Musical)</option>
           </select>
           <select id="minValSelect">
-            <option value="0">Alle Werte (≥ 200 €)</option>
-            <option value="250" selected>High-EV: ≥ 250 €</option>
+            <option value="0" selected>Alle Werte anzeigen</option>
+            <option value="250">High-EV: ≥ 250 €</option>
             <option value="500">Top-EV: ≥ 500 €</option>
             <option value="1000">Big-Ticket: ≥ 1.000 €</option>
           </select>
           <select id="sortSelect">
+            <option value="ev_min" selected>Sort: Höchster EV / Minute ⚡</option>
             <option value="ev_val">Sort: Höchster EV &amp; Wert</option>
             <option value="end_asc">Sort: Endet zuerst</option>
             <option value="val_desc">Sort: Höchster Preiswert</option>
@@ -457,7 +506,8 @@
             <button class="pill" data-cwstatus="all" type="button">Alle</button>
           </div>
           <div class="toolbar-row">
-            <button class="btn btn-violet btn-sm" id="syncCwLiveBtn" type="button">🔄 Foren &amp; Reddit nach Rätseln scannen</button>
+            <button class="btn btn-primary btn-sm" id="launchCwSprintBtn" type="button">🚀 Gelöste Rätsel öffnen</button>
+            <button class="btn btn-violet btn-sm" id="syncCwLiveBtn" type="button">🔄 Foren &amp; Reddit scannen</button>
             <button class="btn btn-primary btn-sm" id="openAddCwBtn" type="button">+ Rätsel hinzufügen</button>
             <button class="btn btn-sm" id="purgeExpiredCwBtn" type="button">🧹 Abgelaufene löschen</button>
             <button class="btn btn-sm" id="resetRecurringCwBtn" type="button">🔁 Wiederkehrende zurücksetzen</button>
@@ -503,30 +553,53 @@
 
       <div class="panel-box">
         <h2>📋 Foren-/Reddit-Post Blitz-Parser (Copy &amp; Paste)</h2>
-        <p>Du siehst in einem Forum, auf Reddit oder in einer Gruppe einen Post mit Lösungswort, ESS &amp; E-Mail/Link? Einfach komplett kopieren, hier reinwerfen → wird sofort zerlegt und sauber ins Cockpit übernommen.</p>
-        <textarea id="rawPostInput" placeholder="Beispiel:&#10;G: 500 € Gutschein&#10;L: SOMMERURLAUB&#10;E-Mail: raetsel@beispiel.de&#10;Betreff: Rätsel KW 01&#10;ESS: 20.01.2027&#10;https://beispiel.de/gewinnspiel" style="width:100%; min-height:110px; margin-bottom:10px;"></textarea>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <p>Foren- oder Reddit-Post komplett reinkopieren — erkennt Titel, URL (auch ohne <code>https://</code>), E-Mail, Betreff, Lösung/LV, ESS (auch kurz wie <code>15.01.</code>) &amp; Wert (auch <code>5x 100 €</code>) sofort und übernimmt ihn garantiert direkt ins Cockpit (ohne vom Auto-Filter verschluckt zu werden).</p>
+        <textarea id="rawPostInput" placeholder="Beispiel:&#10;G: 5x 100 € Gutschein&#10;L: SOMMERURLAUB&#10;E-Mail: raetsel@beispiel.de&#10;Betreff: Rätsel KW 01&#10;ESS: 20.01.2027&#10;https://beispiel.de/gewinnspiel" style="width:100%; min-height:110px; margin-bottom:8px;"></textarea>
+        <div id="rawPostPreview" style="display:none; background:var(--bg); border:1px solid var(--border-strong); border-radius:10px; padding:9px 11px; font-size:12px; color:#A7F3D0; line-height:1.45; margin-bottom:10px;"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="rawPostTarget" style="height:32px; padding:0 10px; font-size:12px;">
+            <option value="auto" selected>Ziel: Automatisch erkennen</option>
+            <option value="deal">Immer → Gewinnspiele</option>
+            <option value="crossword">Immer → Kreuzworträtsel</option>
+          </select>
           <button class="btn btn-primary btn-sm" id="parseRawPostBtn" type="button">⚡ Zerlegen &amp; ins Cockpit übernehmen</button>
           <button class="btn btn-sm" id="clearRawPostBtn" type="button">Leeren</button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: AUTOFILL BOOKMARKLET (v1.1: inkl. Lösungswort-Feld!) -->
+    <!-- TAB 4: AUTOFILL, STAMMDATEN & CHROME-EXTENSION -->
     <section class="tab-panel" id="tab-autofill">
+      <div class="panel-box" style="border-color:rgba(16,185,129,0.35);">
+        <h2>🧩 Chrome-Extension „Gewinnspiel-Turbo“ (Empfohlen für PC)</h2>
+        <p id="extPanelStatus">Status: <strong>Noch nicht verbunden</strong> — entpacke <code>gewinnspiel-turbo-extension-v1-0.zip</code>, öffne <code>chrome://extensions</code> → <strong>Entwicklermodus AN</strong> → <strong>Entpackte Erweiterung laden</strong> → diese Seite neu laden. Danach synchronisieren sich Stammdaten, Lösungswörter, 1-Klick-Foren-Harvester und Auto-Erledigt vollautomatisch (Shortcut: <code>Alt + G</code>).</p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-primary btn-sm" id="forceExtSyncBtn" type="button">🔄 Jetzt mit Extension synchronisieren</button>
+        </div>
+      </div>
+
       <div class="panel-box">
-        <h2>⚡ Lokales Autofill-Bookmarklet v1.1 (inkl. Lösungswort-Erkennung!)</h2>
-        <p>Deine Stammdaten verlassen niemals deinen Browser. Ziehe den grünen Button neu in deine Lesezeichenleiste: Er füllt Name, Adresse, Plus-Alias-E-Mail <strong>und automatisch das aktive Kreuzworträtsel-Lösungswort</strong> (falls du im Kreuzworträtsel-Tab eines aktiv gesetzt hast) in Lösungswort-/Stichwort-Felder ein — Werbe-Checkboxen bleiben immer aus.</p>
+        <h2>⚡ Stammdaten &amp; Autofill (100 % lokal — für Extension &amp; Bookmarklet)</h2>
+        <p>Deine Daten bleiben lokal in deinem Browser. Die Chrome-Extension (<code>Alt + G</code>) und das Bookmarklet nutzen diese Felder automatisch — inkl. host-spezifischem Gmail-Plus-Alias, automatischer Hausnummern-Trennung, Pflicht-Datenschutz-Haken und exaktem Lösungswort pro URL (Werbe-Newsletter bleiben immer aus).</p>
         <div class="form-grid">
-          <div class="field"><label>Vorname</label><input class="input" id="pfFirst" placeholder="Max" /></div>
+          <div class="field"><label>Anrede</label>
+            <select id="pfSalutation">
+              <option value="Herr">Herr</option>
+              <option value="Frau">Frau</option>
+              <option value="Divers">Divers / Keine</option>
+            </select>
+          </div>
+          <div class="field"><label>Vorname</label><input class="input" id="pfFirst" placeholder="Helge" /></div>
           <div class="field"><label>Nachname</label><input class="input" id="pfLast" placeholder="Mustermann" /></div>
           <div class="field"><label>Basis-E-Mail (z. B. Gmail)</label><input class="input" id="pfEmail" placeholder="name@gmail.com" /></div>
           <div class="field"><label>Straße &amp; Hausnummer</label><input class="input" id="pfStreet" placeholder="Musterstraße 12" /></div>
           <div class="field"><label>PLZ</label><input class="input" id="pfZip" placeholder="29221" /></div>
           <div class="field"><label>Ort</label><input class="input" id="pfCity" placeholder="Celle" /></div>
+          <div class="field"><label>Geburtsdatum (TT.MM.JJJJ, optional)</label><input class="input" id="pfBirth" placeholder="15.05.1988" /></div>
+          <div class="field"><label>Telefon (optional — nur wenn gewünscht)</label><input class="input" id="pfPhone" placeholder="leer lassen gegen Werbeanrufe" /></div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <a class="bookmarklet-link" id="bookmarkletAnchor" href="#">⚡ Gewinnspiel-Autofill v1.1 (in Lesezeichen ziehen)</a>
+          <a class="bookmarklet-link" id="bookmarkletAnchor" href="#">⚡ Bookmarklet-Fallback v2.0 (für Handy/Safari)</a>
           <button class="btn" id="copyBookmarkletBtn" type="button">📋 Bookmarklet-Code kopieren</button>
         </div>
       </div>
@@ -569,8 +642,20 @@
             </select>
           </div>
         </div>
-        <div class="code-box" id="aliasPreview">Bitte zuerst deine Basis-E-Mail im Tab „Autofill-Bookmarklet“ eintragen.</div>
+        <div class="code-box" id="aliasPreview">Bitte zuerst deine Basis-E-Mail im Tab „Autofill“ eintragen.</div>
         <button class="btn btn-primary" id="copyAliasBtn" type="button">📋 Alias kopieren</button>
+      </div>
+
+      <div class="panel-box">
+        <h2>🏆 Gmail-Postfach-Automatisierung (Nie wieder einen Gewinn verpassen!)</h2>
+        <p>Lege in Gmail unter <strong>Einstellungen → Filter</strong> diese zwei Filter an: Alle normalen Teilnahmen landen leise im Label <code>Gewinnspiele</code>, während echte Gewinn-Benachrichtigungen automatisch mit Sternchen oben im Posteingang bleiben.</p>
+        <strong style="font-size:12px; color:#6EE7B7;">1) Gewinn-Alarm-Filter (Markieren + Stern + Nie in Spam):</strong>
+        <div class="code-box" id="gmailWinFilterBox">Bitte zuerst deine Basis-E-Mail eintragen.</div>
+        <button class="btn btn-primary btn-sm" id="copyWinFilterBtn" type="button" style="margin-bottom:12px;">📋 Gewinn-Alarm-Filter kopieren</button>
+        <br/>
+        <strong style="font-size:12px; color:#93C5FD;">2) Teilnahme-Archiv-Filter (Posteingang überspringen + Label „Gewinnspiele“):</strong>
+        <div class="code-box" id="gmailArchiveFilterBox">Bitte zuerst deine Basis-E-Mail eintragen.</div>
+        <button class="btn btn-sm" id="copyArchiveFilterBtn" type="button">📋 Archiv-Filter kopieren</button>
       </div>
 
       <div class="panel-box">
@@ -594,7 +679,7 @@
     const BLOCKED_KEYWORDS = ["01379", "0900", "sms-teilnahme", "kassenbon", "kaufbeleg", "aktienpaket-abo", "bestellung erforderlich", "nur für abonnenten", "nur für kunden", "zeitschriften-abo", "kundennummer", "kunden-nr", "vertragsnummer", "mitgliedsnummer", "mitglieder-nr", "heftcode", "heft-code", "produktcode", "aktionscode auf der packung", "club-mitgliedschaft", "vip-club", "auto bild club", "computer bild", "bild der frau", "login erforderlich", "registrierung erforderlich", "anmeldung erforderlich", "stadtwerke", "kundenmagazin", "kundenzeitschrift", "regionaler gutschein", "lokaler gutschein", "buchpaket", "bücherpaket", "wimmelbuch", "taschenbuch", "kinderbuch", "sachbuch", "hörbuch", "buch-verlosung", "buchverlosung", "buch- & wimmelbuch", "roman gewinnen", "zirkus", "circus", "roncalli", "flic flac", "dvd-paket", "blu-ray", "fanpaket", "kinoticket", "kinokarten", "freikarten für den zirkus", "nicht übertragbar", "personalisierte tickets", "personalisiertes ticket", "ausweispflicht beim einlass"];
     const PRINT_ONLY_KEYWORDS = ["heftkauf", "im aktuellen heft", "heft 1&2", "heft 1/2", "printausgabe"];
 
-    const MIN_VALUE_EUR = 200;
+    const MIN_VALUE_EUR = 50;
 
     function getTodayIso() {
       const d = new Date();
@@ -611,39 +696,106 @@
       return s < getTodayIso();
     }
 
+    function stripNegationsClient(text) {
+      return String(text || '')
+        .toLowerCase()
+        .replace(/\b(?:kein|keine|keinen|keinem|ohne|nicht)\s+[a-zäöüß0-9\-\/]{2,28}/gi, ' ');
+    }
+
     function isDealAllowedClient(d, { allowExpired = false } = {}) {
       const lowUrl = String(d?.url || '').toLowerCase();
-      const lowText = `${d?.title || ''} ${d?.host || ''} ${d?.prize || ''} ${d?.notes || ''}`.toLowerCase();
-      const hasSol = Boolean((d?.solution || '').trim());
-      if (!lowUrl.startsWith('http://') && !lowUrl.startsWith('https://')) return false;
+      const hasValidTarget = lowUrl.startsWith('http://') || lowUrl.startsWith('https://') || (Boolean(d?.entryEmail) && lowUrl.startsWith('mailto:'));
+      if (!hasValidTarget) return false;
       if (!allowExpired && isExpiredDateClient(d?.endDate)) return false;
       if (BLOCKED_DOMAINS.some(bad => lowUrl.includes(bad))) return false;
-      if (BLOCKED_KEYWORDS.some(kw => lowText.includes(kw))) return false;
-      if (!hasSol && PRINT_ONLY_KEYWORDS.some(kw => lowText.includes(kw))) return false;
-      if (/\b(buch|bücher|buecher|roman|ratgeberbuch)\b/i.test(lowText)) return false;
+      const cleanedText = stripNegationsClient(`${d?.title || ''} ${d?.host || ''} ${d?.prize || ''} ${d?.notes || ''}`);
+      const hasSol = Boolean((d?.solution || '').trim());
+      if (BLOCKED_KEYWORDS.some(kw => cleanedText.includes(kw))) return false;
+      if (!hasSol && PRINT_ONLY_KEYWORDS.some(kw => cleanedText.includes(kw))) return false;
+      if (/\b(buch|bücher|buecher|roman|ratgeberbuch)\b/i.test(cleanedText)) return false;
       if (Number(d?.value) > 0 && Number(d?.value) < MIN_VALUE_EUR) return false;
       return true;
     }
 
-    function buildCrosswordMailto(cw) {
-      const email = (cw.entryEmail || '').trim();
+    function buildEntryMailto(item, isCrossword = true) {
+      const email = (item.entryEmail || '').trim();
       if (!email) return '';
-      const subj = (cw.emailSubject || `Kreuzworträtsel: ${cw.title}`).trim();
-      const sol = (cw.solution || store.activeSolutionWord || '[LÖSUNGSWORT]').trim();
+      const subj = (item.emailSubject || `${isCrossword ? 'Kreuzworträtsel' : 'Gewinnspiel'}: ${item.title}`).trim();
+      const sol = (item.solution || (isCrossword ? store.activeSolutionWord : '') || '').trim();
       const p = store.profile || {};
       const fullName = [p.first, p.last].filter(Boolean).join(' ').trim();
       const addrLine = [p.street, [p.zip, p.city].filter(Boolean).join(' ').trim()].filter(Boolean).join(', ');
       const bodyLines = [
         'Hallo,',
         '',
-        'hiermit nehme ich am Kreuzworträtsel-Gewinnspiel teil.',
-        `Lösungswort: ${sol}`,
-        ''
+        `hiermit nehme ich am ${isCrossword ? 'Kreuzworträtsel-' : ''}Gewinnspiel teil.`
       ];
+      if (sol) bodyLines.push(`${isCrossword ? 'Lösungswort' : 'Antwort / Stichwort'}: ${sol}`);
+      bodyLines.push('');
       if (fullName) bodyLines.push(`Name: ${fullName}`);
       if (addrLine) bodyLines.push(`Anschrift: ${addrLine}`);
       bodyLines.push('', 'Viele Grüße', fullName || '');
       return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+    }
+
+    function buildCrosswordMailto(cw) {
+      return buildEntryMailto(cw, true);
+    }
+
+    function buildEntryMailParts(item, isCrossword = true) {
+      const email = (item.entryEmail || '').trim();
+      const subj = (item.emailSubject || `${isCrossword ? 'Kreuzworträtsel' : 'Gewinnspiel'}: ${item.title}`).trim();
+      const sol = (item.solution || (isCrossword ? store.activeSolutionWord : '') || '').trim();
+      const p = store.profile || {};
+      const sal = p.salutation && p.salutation !== 'Divers' ? p.salutation + ' ' : '';
+      const fullName = [p.first, p.last].filter(Boolean).join(' ').trim();
+      const addrLine = [p.street, [p.zip, p.city].filter(Boolean).join(' ').trim()].filter(Boolean).join(', ');
+      const bodyLines = [
+        'Hallo,',
+        '',
+        `hiermit nehme ich am ${isCrossword ? 'Kreuzworträtsel-' : ''}Gewinnspiel teil.`
+      ];
+      if (sol) bodyLines.push(`${isCrossword ? 'Lösungswort' : 'Antwort / Stichwort'}: ${sol}`);
+      bodyLines.push('');
+      if (fullName) bodyLines.push(`Name: ${sal}${fullName}`);
+      if (addrLine) bodyLines.push(`Anschrift: ${addrLine}`);
+      if (p.birth) bodyLines.push(`Geburtsdatum: ${p.birth}`);
+      bodyLines.push('', 'Viele Grüße', fullName || '');
+      return { email, subj, body: bodyLines.join('\n') };
+    }
+
+    function buildGmailWebUrl(item, isCrossword = true) {
+      const { email, subj, body } = buildEntryMailParts(item, isCrossword);
+      if (!email) return '';
+      return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+    }
+
+    // EV-pro-Minute Score: belohnt viele Gewinner (z. B. 100x 200€), fertige Lösungen, schnelle Formulare & baldige Fristen
+    function computeEvPerMinute(d) {
+      const val = Math.max(50, Number(d?.value) || 250);
+      const text = `${d?.title || ''} ${d?.notes || ''}`.toLowerCase();
+      // Estimated effort in minutes
+      let minutes = 0.5; // 30s default with Alt+G Autofill
+      if (d?.effort === 'mittel' || /leserwahl|umfrage|abstimmung/i.test(text)) minutes = 2.5;
+      if (d?.entryEmail) minutes = 0.25; // 15s via Gmail Web Turbo!
+      if (d?.solution) minutes = Math.max(0.25, minutes * 0.75);
+
+      // Multi-winner boost (e.g. "100x 200 €" or "25 Gewinner" = much higher real hit rate!)
+      let winnerMult = 1.0;
+      const mWin = text.match(/\b(\d{1,3})\s*(?:x|×|gewinner|pakete|preise|gutscheine)/i);
+      if (mWin) {
+        const cnt = Math.min(100, parseInt(mWin[1], 10) || 1);
+        winnerMult = 1 + Math.log10(cnt) * 0.9;
+      }
+
+      // Urgency boost (ending within 4 days)
+      const rem = daysUntil(d?.endDate);
+      const urgMult = (rem >= 0 && rem <= 4) ? 1.35 : 1.0;
+
+      // Diminishing log-value scaling so 200.000€ car poll doesn't completely bury 100x200€ Kaufland!
+      const effectiveVal = Math.pow(val, 0.62);
+      const evBoost = d?.ev === 'hoch' ? 1.25 : 1.0;
+      return Math.round((effectiveVal * winnerMult * urgMult * evBoost) / minutes);
     }
 
     function normalizeUrlKey(u) {
@@ -654,7 +806,7 @@
       let base = {
         deals: SEED_DEALS.map(d => ({ ...d, status: 'open' })),
         crosswords: SEED_CROSSWORDS.map(c => ({ ...c })),
-        profile: { first: '', last: '', email: '', street: '', zip: '', city: '' },
+        profile: { salutation: 'Herr', first: '', last: '', email: '', street: '', zip: '', city: '', birth: '', phone: '' },
         activeSolutionWord: '',
         customFeeds: [],
         lastSources: [],
@@ -717,6 +869,7 @@
 
     function saveStore() {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
+      if (typeof pushStateToExtension === 'function') pushStateToExtension();
     }
     saveStore();
 
@@ -773,82 +926,107 @@
       return Math.ceil((t - Date.now()) / (1000 * 60 * 60 * 24));
     }
 
-    function mergeIncomingDeals(incoming) {
-      const byUrl = new Map(store.deals.map(d => [normalizeUrlKey(d.url), d]));
+    function dedupeKeyForItem(item) {
+      const u = normalizeUrlKey(item?.url || '');
+      if (u.startsWith('mailto:') || u === '' || u === 'https://www.gewinn-portal.de') {
+        return `${u}|${String(item?.title || '').trim().toLowerCase()}|${String(item?.entryEmail || '').trim().toLowerCase()}`;
+      }
+      return u;
+    }
+
+    function mergeIncomingDeals(incoming, { bypassFilter = false } = {}) {
+      const byKey = new Map(store.deals.map(d => [dedupeKeyForItem(d), d]));
       let added = 0;
       let blocked = 0;
       for (const item of incoming) {
-        if (!item || !item.url) continue;
-        if (!isDealAllowedClient(item)) { blocked++; continue; }
-        const key = normalizeUrlKey(item.url);
-        if (byUrl.has(key)) continue;
-        let fallbackHost = 'Unbekannt';
-        try { fallbackHost = new URL(item.url).hostname.replace(/^www\./, ''); } catch {}
+        if (!item || (!item.url && !item.entryEmail)) continue;
+        const normItem = {
+          ...item,
+          url: item.url || (item.entryEmail ? `mailto:${item.entryEmail}` : '')
+        };
+        if (!bypassFilter && !isDealAllowedClient(normItem)) { blocked++; continue; }
+        const key = dedupeKeyForItem(normItem);
+        if (byKey.has(key)) {
+          const ex = byKey.get(key);
+          if (!ex.solution && normItem.solution) ex.solution = normItem.solution.toUpperCase();
+          if (!ex.entryEmail && normItem.entryEmail) ex.entryEmail = normItem.entryEmail;
+          if (!ex.emailSubject && normItem.emailSubject) ex.emailSubject = normItem.emailSubject;
+          continue;
+        }
+        let fallbackHost = normItem.entryEmail ? normItem.entryEmail.split('@')[1] : 'Unbekannt';
+        try { if (normItem.url.startsWith('http')) fallbackHost = new URL(normItem.url).hostname.replace(/^www\./, ''); } catch {}
         const entry = {
-          id: item.id || ('imp_' + Math.random().toString(36).slice(2, 10)),
-          title: item.title || item.url,
-          host: item.host || fallbackHost,
-          url: item.url,
-          category: item.category || 'Handel & Marken',
-          value: Number(item.value) || 150,
-          endDate: item.endDate || '',
-          effort: item.effort || 'schnell',
-          ev: item.ev || 'mittel',
-          notes: item.notes || '',
-          sourceThreadUrl: item.sourceThreadUrl || '',
-          entryEmail: item.entryEmail || '',
-          solution: item.solution || '',
-          isEventTicket: Boolean(item.isEventTicket),
-          isLive: Boolean(item.isLive),
-          isCommunity: Boolean(item.isCommunity),
+          id: normItem.id || ('imp_' + Math.random().toString(36).slice(2, 10)),
+          title: normItem.title || normItem.url,
+          host: normItem.host || fallbackHost,
+          url: normItem.url,
+          category: normItem.category || 'Handel & Marken',
+          value: Number(normItem.value) || 250,
+          endDate: normItem.endDate || '',
+          effort: normItem.effort || 'schnell',
+          ev: normItem.ev || (Number(normItem.value) >= 400 ? 'hoch' : 'mittel'),
+          notes: normItem.notes || '',
+          sourceThreadUrl: normItem.sourceThreadUrl || '',
+          entryEmail: normItem.entryEmail || '',
+          emailSubject: normItem.emailSubject || '',
+          solution: (normItem.solution || '').toUpperCase(),
+          solutionConfidence: normItem.solutionConfidence || '',
+          isEventTicket: Boolean(normItem.isEventTicket),
+          isLive: Boolean(normItem.isLive),
+          isCommunity: Boolean(normItem.isCommunity),
           status: 'open'
         };
-        store.deals.push(entry);
-        byUrl.set(key, entry);
+        store.deals.unshift(entry);
+        byKey.set(key, entry);
         added++;
       }
       saveStore();
       return { added, blocked };
     }
 
-    function mergeIncomingCrosswords(incoming) {
-      const cwByUrl = new Map((store.crosswords || []).map(c => [normalizeUrlKey(c.url), c]));
+    function mergeIncomingCrosswords(incoming, { bypassFilter = false } = {}) {
+      const cwByKey = new Map((store.crosswords || []).map(c => [dedupeKeyForItem(c), c]));
       let added = 0, blocked = 0;
       for (const c of incoming) {
-        if (!c || !c.url) continue;
-        if (!isDealAllowedClient(c)) { blocked++; continue; }
-        const k = normalizeUrlKey(c.url);
-        if (cwByUrl.has(k)) {
-          const ex = cwByUrl.get(k);
-          if (!ex.solution && c.solution) ex.solution = c.solution.toUpperCase();
-          if (!ex.entryEmail && c.entryEmail) ex.entryEmail = c.entryEmail;
-          if (!ex.sourceThreadUrl && c.sourceThreadUrl) ex.sourceThreadUrl = c.sourceThreadUrl;
+        if (!c || (!c.url && !c.entryEmail)) continue;
+        const normC = {
+          ...c,
+          url: c.url || (c.entryEmail ? `mailto:${c.entryEmail}` : '')
+        };
+        if (!bypassFilter && !isDealAllowedClient(normC)) { blocked++; continue; }
+        const k = dedupeKeyForItem(normC);
+        if (cwByKey.has(k)) {
+          const ex = cwByKey.get(k);
+          if (!ex.solution && normC.solution) ex.solution = normC.solution.toUpperCase();
+          if (!ex.entryEmail && normC.entryEmail) ex.entryEmail = normC.entryEmail;
+          if (!ex.emailSubject && normC.emailSubject) ex.emailSubject = normC.emailSubject;
+          if (!ex.sourceThreadUrl && normC.sourceThreadUrl) ex.sourceThreadUrl = normC.sourceThreadUrl;
           continue;
         }
-        let hostFb = 'Online-Rätsel';
-        try { hostFb = new URL(c.url).hostname.replace(/^www\./, ''); } catch {}
+        let hostFb = normC.entryEmail ? normC.entryEmail.split('@')[1] : 'Online-Rätsel';
+        try { if (normC.url.startsWith('http')) hostFb = new URL(normC.url).hostname.replace(/^www\./, ''); } catch {}
         const entry = {
-          id: c.id || ('cw_' + Math.random().toString(36).slice(2, 10)),
-          title: c.title || c.url,
-          host: c.host || hostFb,
-          url: c.url,
-          entryUrl: c.entryUrl || c.url,
-          sourceThreadUrl: c.sourceThreadUrl || '',
-          entryEmail: c.entryEmail || '',
-          emailSubject: c.emailSubject || '',
-          endDate: c.endDate || '',
-          cadence: c.cadence || 'Community',
-          prize: c.prize || 'High-EV Preis',
-          value: Number(c.value) || 250,
-          solution: (c.solution || '').toUpperCase(),
-          solutionConfidence: c.solutionConfidence || '',
+          id: normC.id || ('cw_' + Math.random().toString(36).slice(2, 10)),
+          title: normC.title || normC.url,
+          host: normC.host || hostFb,
+          url: normC.url,
+          entryUrl: normC.entryUrl || normC.url,
+          sourceThreadUrl: normC.sourceThreadUrl || '',
+          entryEmail: normC.entryEmail || '',
+          emailSubject: normC.emailSubject || '',
+          endDate: normC.endDate || '',
+          cadence: normC.cadence || 'Community',
+          prize: normC.prize || 'High-EV Preis',
+          value: Number(normC.value) || 250,
+          solution: (normC.solution || '').toUpperCase(),
+          solutionConfidence: normC.solutionConfidence || '',
           status: 'open',
-          isLive: Boolean(c.isLive),
-          isCommunity: Boolean(c.isCommunity),
-          notes: c.notes || ''
+          isLive: Boolean(normC.isLive),
+          isCommunity: Boolean(normC.isCommunity),
+          notes: normC.notes || ''
         };
         store.crosswords.unshift(entry);
-        cwByUrl.set(k, entry);
+        cwByKey.set(k, entry);
         added++;
       }
       saveStore();
@@ -883,12 +1061,21 @@
 
       const evRank = { hoch: 3, mittel: 2, niedrig: 1 };
       list.sort((a, b) => {
+        if (sort === 'ev_min') return computeEvPerMinute(b) - computeEvPerMinute(a);
         if (sort === 'end_asc') return (a.endDate || '9999-99-99').localeCompare(b.endDate || '9999-99-99');
         if (sort === 'val_desc') return (Number(b.value) || 0) - (Number(a.value) || 0);
         const diff = (evRank[b.ev] || 1) - (evRank[a.ev] || 1);
         if (diff !== 0) return diff;
         return (Number(b.value) || 0) - (Number(a.value) || 0);
       });
+      window._lastSortedOpenDeals = list.filter(d => d.status === 'open' && !isExpiredDateClient(d.endDate));
+      const bSize = Number(document.getElementById('sprintBatchSize')?.value || 5);
+      const availSprint = Math.min(bSize, window._lastSortedOpenDeals.length);
+      const sprintBtn = document.getElementById('launchSprintBtn');
+      if (sprintBtn) {
+        sprintBtn.textContent = availSprint > 0 ? `🚀 Nächste ${availSprint} öffnen` : '✓ Alle offen abgearbeitet';
+        sprintBtn.disabled = availSprint === 0;
+      }
 
       document.getElementById('visibleCountText').textContent = `${list.length} von ${store.deals.length} angezeigt`;
       const grid = document.getElementById('cardsGrid');
@@ -908,31 +1095,91 @@
         const liveBadge = d.isCommunity ? '<span class="badge community">💬 Community</span>' : (d.isLive ? '<span class="badge live">LIVE</span>' : '');
         const eventBadge = d.isEventTicket ? '<span class="badge">🎟️ Übertragbarkeit prüfen</span>' : '';
 
+        const solBadge = d.solution ? `<span class="badge solved">✨ L: ${d.solution}</span>` : '';
+        const evMinScore = computeEvPerMinute(d);
         card.innerHTML = `
           <div class="card-top">
             <div class="badges">
-              <span class="badge ev-${d.ev || 'mittel'}">EV: ${(d.ev || 'mittel').toUpperCase()}</span>
+              <span class="badge evmin" title="EV-pro-Minute Score">⚡ ${evMinScore} EV/m</span>
               <span class="badge">${d.category || 'Allgemein'}</span>
-              ${urgentBadge}${liveBadge}${eventBadge}
+              ${urgentBadge}${liveBadge}${eventBadge}${solBadge}
             </div>
             <span class="val-tag">${fmtEuro(d.value)}</span>
           </div>
           <h3></h3>
           <div class="card-meta"></div>
+          <div class="deal-email-slot"></div>
           <div class="card-actions"></div>
         `;
         card.querySelector('h3').textContent = d.title;
         card.querySelector('.card-meta').textContent = `${d.host} · bis ${fmtDateDe(d.endDate)}${d.notes ? ' — ' + d.notes : ''}`;
 
+        const dMailSlot = card.querySelector('.deal-email-slot');
+        if (d.entryEmail && d.entryEmail.trim()) {
+          const box = document.createElement('div');
+          box.className = 'cw-email-box';
+          const left = document.createElement('div');
+          const addr = document.createElement('span');
+          addr.className = 'cw-email-addr';
+          addr.textContent = '📧 ' + d.entryEmail.trim();
+          left.appendChild(addr);
+          if (d.emailSubject) {
+            const sub = document.createElement('span');
+            sub.className = 'cw-email-subj';
+            sub.textContent = 'Betreff: ' + d.emailSubject;
+            left.appendChild(sub);
+          }
+          const copyMailBtn = document.createElement('button');
+          copyMailBtn.type = 'button';
+          copyMailBtn.className = 'btn btn-sm';
+          copyMailBtn.textContent = '📋 Mail';
+          copyMailBtn.onclick = () => copyText(d.entryEmail.trim(), `E-Mail kopiert: ${d.entryEmail.trim()}`);
+          box.appendChild(left);
+          box.appendChild(copyMailBtn);
+          dMailSlot.appendChild(box);
+        }
+
         const act = card.querySelector('.card-actions');
 
-        const openA = document.createElement('a');
-        openA.className = 'btn btn-primary btn-sm';
-        openA.href = d.url;
-        openA.target = '_blank';
-        openA.rel = 'noopener noreferrer';
-        openA.textContent = '↗ Öffnen';
-        act.appendChild(openA);
+        if (d.url && d.url.startsWith('http')) {
+          const openA = document.createElement('a');
+          openA.className = 'btn btn-primary btn-sm';
+          openA.href = d.url;
+          openA.target = '_blank';
+          openA.rel = 'noopener noreferrer';
+          openA.textContent = '↗ Öffnen';
+          act.appendChild(openA);
+        }
+
+        if (d.entryEmail && d.entryEmail.trim()) {
+          const gmA = document.createElement('a');
+          gmA.className = 'btn btn-gmail btn-sm';
+          gmA.target = '_blank';
+          gmA.rel = 'noopener noreferrer';
+          gmA.textContent = '⚡ Gmail Web';
+          gmA.href = buildGmailWebUrl(d, false);
+          gmA.addEventListener('click', () => { gmA.href = buildGmailWebUrl(d, false); });
+          act.appendChild(gmA);
+
+          const mailA = document.createElement('a');
+          mailA.className = 'btn btn-sm';
+          mailA.textContent = '✉️ Mail-App';
+          mailA.href = buildEntryMailto(d, false);
+          mailA.addEventListener('click', () => { mailA.href = buildEntryMailto(d, false); });
+          act.appendChild(mailA);
+        }
+
+        if (d.solution && d.solution.trim()) {
+          const solBtn = document.createElement('button');
+          solBtn.type = 'button';
+          solBtn.className = 'btn btn-violet btn-sm';
+          solBtn.textContent = '📋 Lösung';
+          solBtn.onclick = () => {
+            setActiveSolutionWord(d.solution.trim());
+            copyText(d.solution.trim(), `Lösung kopiert & fürs Autofill aktiv: ${d.solution.trim()}`);
+          };
+          act.appendChild(solBtn);
+        }
 
         if (d.sourceThreadUrl) {
           const thA = document.createElement('a');
@@ -1170,13 +1417,20 @@
         act.appendChild(openA);
 
         if (cw.entryEmail && cw.entryEmail.trim()) {
+          const gmA = document.createElement('a');
+          gmA.className = 'btn btn-gmail btn-sm';
+          gmA.target = '_blank';
+          gmA.rel = 'noopener noreferrer';
+          gmA.textContent = '⚡ Gmail Web';
+          gmA.href = buildGmailWebUrl(cw, true);
+          gmA.addEventListener('click', () => { gmA.href = buildGmailWebUrl(cw, true); });
+          act.appendChild(gmA);
+
           const mailA = document.createElement('a');
-          mailA.className = 'btn btn-primary btn-sm';
-          mailA.textContent = '✉️ Fertige Mail öffnen';
+          mailA.className = 'btn btn-sm';
+          mailA.textContent = '✉️ Mail-App';
           mailA.href = buildCrosswordMailto(cw);
-          mailA.addEventListener('click', () => {
-            mailA.href = buildCrosswordMailto(cw);
-          });
+          mailA.addEventListener('click', () => { mailA.href = buildCrosswordMailto(cw); });
           act.appendChild(mailA);
         } else if (cw.entryUrl && cw.entryUrl !== cw.url) {
           const entryA = document.createElement('a');
@@ -1288,20 +1542,193 @@
 
     function syncProfileUi() {
       const p = store.profile;
+      document.getElementById('pfSalutation').value = p.salutation || 'Herr';
       document.getElementById('pfFirst').value = p.first || '';
       document.getElementById('pfLast').value = p.last || '';
       document.getElementById('pfEmail').value = p.email || '';
       document.getElementById('pfStreet').value = p.street || '';
       document.getElementById('pfZip').value = p.zip || '';
       document.getElementById('pfCity').value = p.city || '';
+      document.getElementById('pfBirth').value = p.birth || '';
+      document.getElementById('pfPhone').value = p.phone || '';
       document.getElementById('bookmarkletAnchor').href = buildBookmarkletCode(p, store.activeSolutionWord);
       updateAliasPreview();
+    }
+
+    function buildGmailFilterQueries() {
+      const base = (store.profile.email || '').trim();
+      if (!base || !base.includes('@')) return { win: '', archive: '' };
+      const [local, domain] = base.split('@');
+      const root = local.split('+')[0];
+      const toQuery = `to:(${root}+*@${domain})`;
+      const winWords = '("herzlichen glückwunsch" OR "herzlichen glueckwunsch" OR "sie haben gewonnen" OR "du hast gewonnen" OR "gewinnbenachrichtigung" OR "anschrift bestätigen" OR "gewinner")';
+      return {
+        win: `${toQuery} ${winWords}`,
+        archive: `${toQuery} -${winWords}`
+      };
     }
 
     function updateAliasPreview() {
       const vendor = document.getElementById('aliasVendor').value || 'kaufland';
       const alias = buildAliasForHost(vendor);
-      document.getElementById('aliasPreview').textContent = alias || 'Bitte zuerst deine Basis-E-Mail im Tab „Autofill-Bookmarklet“ eintragen.';
+      document.getElementById('aliasPreview').textContent = alias || 'Bitte zuerst deine Basis-E-Mail im Tab „Autofill“ eintragen.';
+      const gf = buildGmailFilterQueries();
+      document.getElementById('gmailWinFilterBox').textContent = gf.win || 'Bitte zuerst deine Basis-E-Mail im Tab „Autofill“ eintragen.';
+      document.getElementById('gmailArchiveFilterBox').textContent = gf.archive || 'Bitte zuerst deine Basis-E-Mail im Tab „Autofill“ eintragen.';
+    }
+
+    /* ================= CHROME EXTENSION LIVE BRIDGE (v2.0) ================= */
+    let extensionConnected = false;
+
+    function buildExtensionSyncPayload() {
+      const itemsIndex = [];
+      for (const d of (store.deals || [])) {
+        if (d.status !== 'open' || isExpiredDateClient(d.endDate)) continue;
+        itemsIndex.push({ id: d.id, kind: 'deal', url: d.url, title: d.title, solution: d.solution || '' });
+      }
+      for (const c of (store.crosswords || [])) {
+        if (c.status === 'done' || isExpiredDateClient(c.endDate)) continue;
+        itemsIndex.push({ id: c.id, kind: 'crossword', url: c.entryUrl || c.url, altUrl: c.url, title: c.title, solution: c.solution || '' });
+      }
+      return {
+        profile: store.profile || {},
+        activeSolutionWord: store.activeSolutionWord || '',
+        itemsIndex,
+        cockpitUrl: window.location.origin + '/'
+      };
+    }
+
+    function pushStateToExtension() {
+      try {
+        window.postMessage({
+          source: 'GC_COCKPIT',
+          type: 'GC_COCKPIT_SYNC',
+          payload: buildExtensionSyncPayload()
+        }, '*');
+      } catch {}
+    }
+
+    function setExtensionConnectedUi(connected, version = '') {
+      extensionConnected = connected;
+      const pill = document.getElementById('extStatusPill');
+      const panel = document.getElementById('extPanelStatus');
+      if (connected) {
+        pill.classList.add('connected');
+        pill.textContent = `🧩 Extension aktiv${version ? ' v' + version : ''}`;
+        if (panel) {
+          panel.innerHTML = `Status: <strong style="color:#6EE7B7;">✓ Verbunden${version ? ' (v' + version + ')' : ''}</strong> — Stammdaten, Lösungswörter &amp; Auto-Erledigt sind live synchronisiert. Drücke auf jeder Gewinnspiel-Seite <code>Alt + G</code> zum Ausfüllen oder nutze den 1-Klick-Foren-Harvester im Extension-Popup.`;
+        }
+      } else {
+        pill.classList.remove('connected');
+        pill.textContent = '🧩 Extension nicht verbunden';
+      }
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.source !== window || !event.data || event.data.source !== 'GC_EXT') return;
+      const msg = event.data;
+
+      if (msg.type === 'GC_EXT_HELLO') {
+        setExtensionConnectedUi(true, msg.version || '1.0');
+        pushStateToExtension();
+        return;
+      }
+
+      if (msg.type === 'GC_EXT_HARVEST_ITEMS') {
+        const items = Array.isArray(msg.items) ? msg.items : [];
+        const dealItems = [];
+        const cwItems = [];
+        for (const it of items) {
+          if (it.isCrossword) cwItems.push(it);
+          else dealItems.push(it);
+        }
+        const dRes = mergeIncomingDeals(dealItems, { bypassFilter: Boolean(msg.bypassFilter) });
+        const cRes = mergeIncomingCrosswords(cwItems, { bypassFilter: Boolean(msg.bypassFilter) });
+        renderCockpit();
+        renderCrosswords();
+        pushStateToExtension();
+        const total = dRes.added + cRes.added;
+        if (total > 0) {
+          showToast(`🧲 Extension: +${dRes.added} Spiele & +${cRes.added} Rätsel übernommen!`);
+        } else if (items.length > 0 && !msg.silent) {
+          showToast('🧲 Extension-Sync: Alle gefundenen Einträge waren schon im Cockpit ✓');
+        }
+        return;
+      }
+
+      if (msg.type === 'GC_EXT_MARK_DONE') {
+        const marks = Array.isArray(msg.marks) ? msg.marks : (msg.url || msg.id ? [{ url: msg.url, id: msg.id }] : []);
+        let changed = 0;
+        let lastTitle = '';
+        for (const m of marks) {
+          const normUrl = normalizeUrlKey(m.url || '');
+          let hostM = '';
+          try { if (normUrl.startsWith('http')) hostM = new URL(normUrl).hostname.replace(/^www\./, ''); } catch {}
+          for (const d of (store.deals || [])) {
+            if (d.status === 'done') continue;
+            if ((m.id && d.id === m.id) || (normUrl && normalizeUrlKey(d.url) === normUrl)) {
+              d.status = 'done'; changed++; lastTitle = d.title;
+            }
+          }
+          for (const c of (store.crosswords || [])) {
+            if (c.status === 'done') continue;
+            if ((m.id && c.id === m.id) || (normUrl && (normalizeUrlKey(c.url) === normUrl || normalizeUrlKey(c.entryUrl) === normUrl))) {
+              c.status = 'done'; changed++; lastTitle = c.title;
+            }
+          }
+          // Fallback: match by exact pathname if query params changed after submit
+          if (changed === 0 && normUrl && hostM) {
+            try {
+              const pPath = new URL(normUrl).pathname.replace(/\/+$/, '');
+              for (const d of (store.deals || [])) {
+                if (d.status === 'done' || !d.url.startsWith('http')) continue;
+                const du = new URL(d.url);
+                if (du.hostname.replace(/^www\./, '') === hostM && du.pathname.replace(/\/+$/, '') === pPath) {
+                  d.status = 'done'; changed++; lastTitle = d.title; break;
+                }
+              }
+            } catch {}
+          }
+        }
+        if (changed > 0) {
+          saveStore();
+          renderCockpit();
+          renderCrosswords();
+          pushStateToExtension();
+          showToast(`✅ Auto-Erledigt: ${changed === 1 ? lastTitle.slice(0, 42) : changed + ' Teilnahmen'} im Lostopf!`);
+        }
+      }
+    });
+
+    /* ================= SPRINT BATCH LAUNCHER ================= */
+    function launchSprintBatch(isCrosswords = false) {
+      const n = Number(document.getElementById('sprintBatchSize')?.value || 5);
+      const queue = isCrosswords
+        ? (store.crosswords || []).filter(c => c.status !== 'done' && !isExpiredDateClient(c.endDate) && (c.solution || '').trim().length > 0).slice(0, n)
+        : (window._lastSortedOpenDeals || []).slice(0, n);
+
+      if (queue.length === 0) {
+        showToast(isCrosswords ? 'Keine gelösten Rätsel in der Queue' : 'Keine offenen Gewinnspiele in der Queue');
+        return;
+      }
+
+      let opened = 0;
+      for (const item of queue) {
+        const target = (item.entryEmail && item.entryEmail.trim())
+          ? buildGmailWebUrl(item, isCrosswords)
+          : (item.entryUrl || item.url);
+        if (!target) continue;
+        const win = window.open(target, '_blank', 'noopener,noreferrer');
+        if (win) opened++;
+      }
+
+      if (opened === 0) {
+        showToast('⚠️ Pop-ups blockiert! Bitte oben in der Browser-Adressleiste Pop-ups für diese Seite erlauben.');
+      } else if (opened < queue.length) {
+        showToast(`🚀 ${opened}/${queue.length} Tabs geöffnet (Pop-up-Blocker für alle ${queue.length} erlauben)`);
+      } else {
+        showToast(`🚀 Sprint gestartet: ${opened} Tabs offen → Strg+Tab · Alt+G · Enter!`);
+      }
     }
 
     function switchTab(tabId) {
@@ -1327,8 +1754,9 @@
         for (const s of sources) {
           const el = document.createElement('div');
           el.className = 'source-chip ' + (s.ok ? 'ok' : 'fail');
+          const rEntries = Object.entries(s.reasons || {}).map(([k, v]) => `${v}× ${k}`).join(', ');
           const statusTxt = s.ok
-            ? `✓ Online · ${s.dealsCount} Spiele · ${s.crosswordsCount} Rätsel · ${s.filteredOut} aussortiert`
+            ? `✓ Online (${s.rawCount} gelesen) · ${s.dealsCount} Spiele · ${s.crosswordsCount} Rätsel · ${s.filteredOut} gefiltert${rEntries ? ' (' + rEntries + ')' : ''}`
             : `✕ Geblockt / Timeout (HTTP ${s.status || '—'})`;
           el.innerHTML = '<strong></strong><span></span>';
           el.querySelector('strong').textContent = s.name;
@@ -1365,38 +1793,35 @@
         document.getElementById('syncFromCommunityBtn')
       ].filter(Boolean);
       btns.forEach(b => { b.disabled = true; });
-      document.getElementById('syncLiveBtn').textContent = '⏳ Scanne Foren & Reddit...';
+      document.getElementById('syncLiveBtn').textContent = '⏳ Scanne 12 Live-Quellen...';
       try {
-        const customParam = (store.customFeeds || []).length > 0
-          ? '?custom=' + encodeURIComponent(JSON.stringify(store.customFeeds))
-          : '';
-        const [dRes, cRes] = await Promise.all([
-          fetch('/api/deals' + customParam, { cache: 'no-store' }),
-          fetch('/api/crosswords' + customParam, { cache: 'no-store' })
-        ]);
-        if (!dRes.ok && !cRes.ok) throw new Error('HTTP error');
-        const dData = dRes.ok ? await dRes.json() : { deals: [], sources: [] };
-        const cData = cRes.ok ? await cRes.json() : { crosswords: [], sources: [] };
+        const qs = new URLSearchParams({ fresh: '1', _t: String(Date.now()) });
+        if ((store.customFeeds || []).length > 0) {
+          qs.set('custom', JSON.stringify(store.customFeeds));
+        }
+        const res = await fetch('/api/sync?' + qs.toString(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
 
-        const mDeals = mergeIncomingDeals(dData.deals || []);
-        const mCw = mergeIncomingCrosswords(cData.crosswords || []);
-        const sources = (dData.sources && dData.sources.length) ? dData.sources : (cData.sources || []);
+        const mDeals = mergeIncomingDeals(data.deals || []);
+        const mCw = mergeIncomingCrosswords(data.crosswords || []);
+        const sources = data.sources || [];
 
         store.lastSources = sources;
         store.lastSync = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
         saveStore();
 
         const okSources = sources.filter(s => s.ok).length;
+        const totalNew = mDeals.added + mCw.added;
         document.getElementById('feedInfoText').textContent =
-          `Live-Sync ${store.lastSync} Uhr · ${okSources}/${sources.length} Foren/Communities aktiv · +${mDeals.added} Spiele · +${mCw.added} Rätsel.`;
+          `Live-Sync ${store.lastSync} Uhr · ${okSources}/${sources.length} Quellen online · +${mDeals.added} neue Spiele · +${mCw.added} neue Rätsel (Details unter „🌐 Foren & Reader“).`;
         renderCockpit();
         renderCrosswords();
         renderSourceBoard();
 
-        const totalNew = mDeals.added + mCw.added;
         showToast(totalNew > 0
-          ? `Live-Scan: +${mDeals.added} Spiele & +${mCw.added} Rätsel geladen 🎯`
-          : `Live-Scan fertig (${okSources}/${sources.length} Quellen) · alles aktuell ✓`);
+          ? `Live-Scan: +${mDeals.added} neue Spiele & +${mCw.added} neue Rätsel 🎯`
+          : `Live-Scan (${okSources}/${sources.length} Quellen online) · alles bereits im Cockpit ✓`);
       } catch {
         showToast('Live-Scan nur nach Vercel-Deploy aktiv (Startdaten sind geladen)');
       } finally {
@@ -1493,10 +1918,29 @@
               value: data.value || 250,
               solution: data.solution || '',
               notes: 'Per Paywall-Reader extrahiert'
-            }]);
+            }], { bypassFilter: true });
             renderCrosswords();
             showToast(resM.added > 0 ? 'Als Kreuzworträtsel gespeichert 🧩' : 'Bereits vorhanden oder durch Filter blockiert');
           };
+          const saveDealBtn = document.createElement('button');
+          saveDealBtn.type = 'button';
+          saveDealBtn.className = 'btn btn-primary btn-sm';
+          saveDealBtn.textContent = '+ Als Gewinnspiel übernehmen';
+          saveDealBtn.onclick = () => {
+            const resD = mergeIncomingDeals([{
+              title: data.title || cleanUrl,
+              url: data.finalUrl || cleanUrl,
+              entryEmail: (data.emails && data.emails[0]) || '',
+              emailSubject: data.emailSubject || '',
+              endDate: data.endDate || '',
+              value: data.value || 250,
+              solution: data.solution || '',
+              notes: 'Per Paywall-Reader extrahiert'
+            }], { bypassFilter: true });
+            renderCockpit();
+            showToast(resD.added > 0 ? 'Als Gewinnspiel gespeichert 🎯' : 'Bereits im Cockpit vorhanden');
+          };
+          addRow.appendChild(saveDealBtn);
           addRow.appendChild(saveCwBtn);
           box.appendChild(addRow);
         }
@@ -1522,69 +1966,149 @@
       }
     }
 
+    function extractFromRawForumText(raw) {
+      const text = String(raw || '').trim();
+      const httpMatch = text.match(/https?:\/\/[^\s<>\x22\x27\x29]+/i);
+      const wwwMatch = !httpMatch ? text.match(/\bwww\.[a-z0-9\-]+\.[a-z]{2,}[^\s<>\x22\x27\x29]*/i) : null;
+      const mailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      const entryEmail = mailMatch ? mailMatch[0] : '';
+
+      let url = '';
+      if (httpMatch) url = httpMatch[0].replace(/[\x29,.;]+$/, '');
+      else if (wwwMatch) url = 'https://' + wwwMatch[0].replace(/[\x29,.;]+$/, '');
+      else if (entryEmail) url = 'mailto:' + entryEmail;
+
+      const solMatch = text.match(/(?:lösungswort|lösung|lösungsvorschlag|lv|antwort|^l)\s*[:=\-]\s*[\x22\x27„»]?([A-ZÄÖÜa-zäöüß0-9][A-ZÄÖÜa-zäöüß0-9 \-]{1,42})[\x22\x27“«]?/im);
+      const solution = solMatch
+        ? solMatch[1].split(/[\n\r|;]|(?:\s+(?:ess|e-?mail|betreff|http))/i)[0].replace(/[.,!?]+$/, '').trim().toUpperCase()
+        : '';
+
+      const subjMatch = text.match(/(?:betreff|kennwort|stichwort)\s*[:=\-]\s*[\x22\x27„»]?([^\n\r|;]{2,60})[\x22\x27“«]?/i);
+      const emailSubject = subjMatch ? subjMatch[1].split(/(?:\s+(?:ess|lösung|lv:|e-?mail|http))/i)[0].replace(/[.,]+$/, '').trim() : '';
+
+      let endDate = '';
+      const essFull = text.match(/(?:ess|einsendeschluss|teilnahmeschluss|bis(?:\s+zum)?)\s*[:=\-]?\s*(\d{1,2})\.(\d{1,2})\.(202[6-9]|2[6-9])\b/i);
+      if (essFull) {
+        const y = essFull[3].length === 2 ? '20' + essFull[3] : essFull[3];
+        endDate = `${y}-${String(essFull[2]).padStart(2,'0')}-${String(essFull[1]).padStart(2,'0')}`;
+      } else {
+        const essShort = text.match(/(?:ess|einsendeschluss|teilnahmeschluss|bis(?:\s+zum)?)\s*[:=\-]?\s*(\d{1,2})\.(\d{1,2})\.?(?!\d)/i);
+        if (essShort) {
+          const now = new Date();
+          let y = now.getFullYear();
+          const mNum = parseInt(essShort[2], 10);
+          const dNum = parseInt(essShort[1], 10);
+          if (mNum >= 1 && mNum <= 12 && dNum >= 1 && dNum <= 31) {
+            const cand = `${y}-${String(mNum).padStart(2,'0')}-${String(dNum).padStart(2,'0')}`;
+            if (cand < getTodayIso() && (now.getMonth() + 1) >= 11 && mNum <= 3) y += 1;
+            endDate = `${y}-${String(mNum).padStart(2,'0')}-${String(dNum).padStart(2,'0')}`;
+          }
+        }
+      }
+
+      let bestVal = 0;
+      const multRe = /\b(\d{1,3})\s*[x×]\s*(\d{1,3}(?:\.\d{3})+|\d{2,5})\s*(?:€|Euro|EUR)/gi;
+      let vm;
+      while ((vm = multRe.exec(text)) !== null) {
+        const tot = parseInt(vm[1], 10) * parseInt(vm[2].replace(/\./g, ''), 10);
+        if (tot > bestVal && tot <= 500000) bestVal = tot;
+      }
+      const singleRe = /(\d{1,3}(?:\.\d{3})+|\d{2,6})\s*(?:€|Euro|EUR)/gi;
+      while ((vm = singleRe.exec(text)) !== null) {
+        const num = parseInt(vm[1].replace(/\./g, ''), 10);
+        if (num > bestVal && num <= 500000) bestVal = num;
+      }
+      const value = bestVal || 250;
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const prizeLine = lines.find(l => /^(?:g|gewinn)\s*[:=\-]/i.test(l));
+      const cleanFirst = lines.find(l => l.length > 3 && !l.toLowerCase().startsWith('http') && !/^(?:l|lv|ess|e-?mail|betreff)\s*[:=\-]/i.test(l));
+      const title = (prizeLine ? prizeLine.replace(/^(?:g|gewinn)\s*[:=\-]\s*/i, '') : (cleanFirst || 'Community-Fund')).slice(0, 110);
+
+      const targetSel = document.getElementById('rawPostTarget')?.value || 'auto';
+      const isCw = targetSel === 'crossword' || (targetSel === 'auto' && /kreuzwort|schwedenrätsel|preisrätsel|rätsel|raetsel|lösungswort/i.test(text));
+      return { title, url, entryEmail, emailSubject, endDate, value, solution, isCw };
+    }
+
+    function updateRawPostPreview() {
+      const raw = (document.getElementById('rawPostInput').value || '').trim();
+      const box = document.getElementById('rawPostPreview');
+      if (!raw) { box.style.display = 'none'; box.textContent = ''; return; }
+      const p = extractFromRawForumText(raw);
+      const parts = [
+        `Ziel: ${p.isCw ? '🧩 Kreuzworträtsel' : '📋 Gewinnspiele'}`,
+        `Titel: ${p.title}`,
+        `Wert: ${fmtEuro(p.value)}`
+      ];
+      if (p.solution) parts.push(`Lösung: ${p.solution}`);
+      if (p.entryEmail) parts.push(`E-Mail: ${p.entryEmail}`);
+      if (p.emailSubject) parts.push(`Betreff: ${p.emailSubject}`);
+      if (p.endDate) parts.push(`ESS: ${fmtDateDe(p.endDate)}`);
+      if (p.url && p.url.startsWith('http')) parts.push(`Link: ${p.url}`);
+      box.style.display = 'block';
+      box.textContent = 'Erkannt → ' + parts.join(' · ');
+    }
+
     function parseRawForumPostAndAdd() {
       const raw = (document.getElementById('rawPostInput').value || '').trim();
       if (!raw) { showToast('Erst Foren- oder Reddit-Text einfügen'); return; }
 
-      const urlMatch = raw.match(/https?:\/\/[^\s<>\x22\x27\x29]+/i);
-      const url = urlMatch ? urlMatch[0].replace(/[\x29,.;]+$/, '') : 'https://www.gewinn-portal.de/';
-      const mailMatch = raw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-      const entryEmail = mailMatch ? mailMatch[0] : '';
-      const solMatch = raw.match(/(?:lösungswort|lösung|lösungsvorschlag|lv|antwort|^l)\s*[:=\-]\s*[\x22\x27„»]?([A-ZÄÖÜa-zäöüß0-9 \-]{2,40})[\x22\x27“«]?/im);
-      const solution = solMatch ? solMatch[1].split(/[\n\r|;]/)[0].trim().toUpperCase() : '';
-      const subjMatch = raw.match(/(?:betreff|kennwort|stichwort)\s*[:=\-]\s*[\x22\x27„»]?([^\n\r|;]{2,60})[\x22\x27“«]?/i);
-      const emailSubject = subjMatch ? subjMatch[1].trim() : '';
-
-      let endDate = '';
-      const essFull = raw.match(/(?:ess|einsendeschluss|teilnahmeschluss|bis)\s*[:=\-]?\s*(\d{1,2})\.(\d{1,2})\.(202[6-9]|2[6-9])/i);
-      if (essFull) {
-        const y = essFull[3].length === 2 ? '20' + essFull[3] : essFull[3];
-        endDate = `${y}-${String(essFull[2]).padStart(2,'0')}-${String(essFull[1]).padStart(2,'0')}`;
+      const p = extractFromRawForumText(raw);
+      if (!p.url && !p.entryEmail) {
+        showToast('Bitte mindestens eine URL oder E-Mail im Text mit einfügen');
+        return;
       }
-      const valMatch = raw.match(/(\d{1,3}(?:\.\d{3})+|\d{2,6})\s*(?:€|Euro|EUR)/i);
-      const value = valMatch ? parseInt(valMatch[1].replace(/\./g, ''), 10) : 300;
-      const firstLine = raw.split(/\r?\n/).map(l => l.trim()).find(l => l.length > 3 && !l.startsWith('http')) || 'Community-Fund';
 
-      const isCw = Boolean(solution) || /rätsel|raetsel|kreuzwort|lösung/i.test(raw);
-      if (isCw) {
+      if (p.isCw) {
         const res = mergeIncomingCrosswords([{
-          title: firstLine.slice(0, 110),
-          url,
-          entryUrl: url,
-          entryEmail,
-          emailSubject,
-          endDate,
-          value,
-          solution,
+          title: p.title,
+          url: p.url,
+          entryUrl: p.url,
+          entryEmail: p.entryEmail,
+          emailSubject: p.emailSubject,
+          endDate: p.endDate,
+          value: p.value,
+          solution: p.solution,
           isCommunity: true,
           notes: 'Aus Foren-/Reddit-Post übernommen'
-        }]);
-        renderCrosswords();
+        }], { bypassFilter: true });
         if (res.added > 0) {
           document.getElementById('rawPostInput').value = '';
-          if (solution) setActiveSolutionWord(solution);
+          updateRawPostPreview();
+          if (p.solution) setActiveSolutionWord(p.solution);
+          cwStatusFilter = 'open';
+          document.querySelectorAll('#cwStatusPills .pill').forEach(x => x.classList.toggle('active', x.dataset.cwstatus === 'open'));
+          renderCrosswords();
           switchTab('crosswords');
-          showToast(`Als Rätsel übernommen${solution ? ' · Lösung: ' + solution : ''} 🧩`);
+          showToast(`Als Rätsel übernommen${p.solution ? ' · Lösung: ' + p.solution : ''} 🧩`);
         } else {
-          showToast('Blockiert (abgelaufen / Low-EV / gesperrt) oder bereits vorhanden');
+          showToast('Dieses Rätsel ist bereits im Tab „Kreuzworträtsel“ vorhanden');
         }
       } else {
         const res = mergeIncomingDeals([{
-          title: firstLine.slice(0, 110),
-          url,
-          entryEmail,
-          endDate,
-          value,
+          title: p.title,
+          url: p.url,
+          entryEmail: p.entryEmail,
+          emailSubject: p.emailSubject,
+          endDate: p.endDate,
+          value: p.value,
+          solution: p.solution,
           isCommunity: true,
-          notes: raw.slice(0, 160)
-        }]);
-        renderCockpit();
+          notes: raw.replace(/\s+/g, ' ').slice(0, 160)
+        }], { bypassFilter: true });
         if (res.added > 0) {
           document.getElementById('rawPostInput').value = '';
+          updateRawPostPreview();
+          if (p.solution) setActiveSolutionWord(p.solution);
+          const mv = document.getElementById('minValSelect');
+          if (mv && Number(mv.value) > p.value) mv.value = '0';
+          statusFilter = 'open';
+          document.querySelectorAll('#statusPills .pill').forEach(x => x.classList.toggle('active', x.dataset.status === 'open'));
+          renderCockpit();
           switchTab('cockpit');
-          showToast('Als High-EV Gewinnspiel übernommen 🎯');
+          showToast(`Ins Gewinnspiel-Cockpit übernommen${p.solution ? ' · L: ' + p.solution : ''} 🎯`);
         } else {
-          showToast('Blockiert (abgelaufen / Low-EV / gesperrt) oder bereits vorhanden');
+          showToast('Dieses Gewinnspiel ist bereits im Cockpit vorhanden');
         }
       }
     }
@@ -1635,9 +2159,12 @@
     document.getElementById('runReaderBtn').addEventListener('click', () => {
       runPaywallReader(document.getElementById('readerUrlInput').value);
     });
+    document.getElementById('rawPostInput').addEventListener('input', updateRawPostPreview);
+    document.getElementById('rawPostTarget').addEventListener('change', updateRawPostPreview);
     document.getElementById('parseRawPostBtn').addEventListener('click', parseRawForumPostAndAdd);
     document.getElementById('clearRawPostBtn').addEventListener('click', () => {
       document.getElementById('rawPostInput').value = '';
+      updateRawPostPreview();
     });
 
     // Crossword Workbench Events
@@ -1755,9 +2282,32 @@
       showToast(n > 0 ? `${n} wiederkehrende Rätsel für die neue Runde geleert 🔁` : 'Alle wiederkehrenden Rätsel sind bereits offen');
     });
 
-    // Profile & Sandbox
-    [['pfFirst','first'],['pfLast','last'],['pfEmail','email'],['pfStreet','street'],['pfZip','zip'],['pfCity','city']].forEach(([id, key]) => {
-      document.getElementById(id).addEventListener('input', (e) => {
+    // Sprint & Extension Buttons
+    document.getElementById('extStatusPill').addEventListener('click', () => switchTab('autofill'));
+    document.getElementById('forceExtSyncBtn').addEventListener('click', () => {
+      pushStateToExtension();
+      showToast(extensionConnected ? 'Stammdaten & aktive Liste synchronisiert ✓' : 'Sync gesendet — falls offline, Extension in chrome://extensions prüfen');
+    });
+    document.getElementById('launchSprintBtn').addEventListener('click', () => launchSprintBatch(false));
+    document.getElementById('launchCwSprintBtn').addEventListener('click', () => launchSprintBatch(true));
+    document.getElementById('sprintBatchSize').addEventListener('change', renderCockpit);
+
+    document.getElementById('copyWinFilterBtn').addEventListener('click', () => {
+      const q = buildGmailFilterQueries().win;
+      if (!q) { showToast('Erst Basis-E-Mail im Tab „Autofill“ eintragen'); return; }
+      copyText(q, 'Gmail Gewinn-Alarm-Filter kopiert 🏆');
+    });
+    document.getElementById('copyArchiveFilterBtn').addEventListener('click', () => {
+      const q = buildGmailFilterQueries().archive;
+      if (!q) { showToast('Erst Basis-E-Mail im Tab „Autofill“ eintragen'); return; }
+      copyText(q, 'Gmail Archiv-Filter kopiert 📋');
+    });
+
+    // Profile & Sandbox (inkl. Anrede, Geburtsdatum & Telefon)
+    [['pfSalutation','salutation'],['pfFirst','first'],['pfLast','last'],['pfEmail','email'],['pfStreet','street'],['pfZip','zip'],['pfCity','city'],['pfBirth','birth'],['pfPhone','phone']].forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(evt, (e) => {
         store.profile[key] = e.target.value;
         saveStore();
         document.getElementById('bookmarkletAnchor').href = buildBookmarkletCode(store.profile, store.activeSolutionWord);
@@ -1885,6 +2435,7 @@
     renderCockpit();
     renderCrosswords();
     renderSourceBoard();
+    pushStateToExtension();
   </script>
 </body>
 </html>

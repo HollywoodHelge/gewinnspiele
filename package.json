@@ -1,7 +1,7 @@
 {
   "name": "gewinnspiel-cockpit",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "High-EV Gewinnspiel-Cockpit mit Community-/Foren-/Reddit-Aggregator, Lösungswort-Extractor & Paywall-Reader"
+  "description": "High-EV Gewinnspiel-Cockpit mit Live-Radar, Foren-Aggregator, Blitz-Parser & 1-Klick-Teilnahme"
 }

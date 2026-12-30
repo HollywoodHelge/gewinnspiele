@@ -56,7 +56,7 @@ async function fetchRssSource(src) {
   try {
     const res = await fetch(src.url, {
       headers: {
-        'User-Agent': 'GewinnspielCockpit/1.1 (+private-aggregator)',
+        'User-Agent': 'GewinnspielCockpit/1.3 (+private-aggregator)',
         Accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
       },
       signal: AbortSignal.timeout(5500)
@@ -87,7 +87,7 @@ async function fetchRssSource(src) {
       if (endDate && endDate < todayIso) continue;
 
       const value = extractEuroValue(`${title} ${desc}`, src.defaultValue);
-      const q = checkDealQuality(link, title, desc, value);
+      const q = checkDealQuality(link, title, desc, value, endDate);
       if (!q.ok) {
         filteredOut++;
         continue;
@@ -128,7 +128,7 @@ export default async function handler(req, res) {
 
   for (const deal of SEED_DEALS) {
     if (deal.endDate && deal.endDate < todayIso) continue;
-    const q = checkDealQuality(deal.url, deal.title, deal.notes, deal.value);
+    const q = checkDealQuality(deal.url, deal.title, deal.notes, deal.value, deal.endDate);
     if (!q.ok) continue;
     const norm = deal.url.replace(/\/+$/, '').toLowerCase();
     if (seenUrls.has(norm)) continue;

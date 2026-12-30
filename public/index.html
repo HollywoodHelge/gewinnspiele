@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0D0F14" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <title>Gewinnspiel-Cockpit · Live &amp; Seriös</title>
+  <title>Gewinnspiel-Cockpit · High-EV &amp; Kreuzworträtsel</title>
   <style>
     :root {
       --bg: #0D0F14;
@@ -24,6 +24,8 @@
       --danger-soft: rgba(239, 68, 68, 0.15);
       --sky: #38BDF8;
       --sky-soft: rgba(56, 189, 248, 0.14);
+      --violet: #A78BFA;
+      --violet-soft: rgba(167, 139, 250, 0.15);
     }
     * { box-sizing: border-box; }
     html, body {
@@ -33,7 +35,7 @@
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 14px 64px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 14px 70px; }
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 12px; margin-bottom: 16px; padding-bottom: 14px;
@@ -54,6 +56,7 @@
     .btn-primary { background: var(--emerald); color: #052016; border-color: var(--emerald); font-weight: 700; }
     .btn-primary:hover { background: #14C98E; }
     .btn-amber { background: var(--amber-soft); color: #FCD34D; border-color: rgba(245, 158, 11, 0.4); }
+    .btn-violet { background: var(--violet-soft); color: #DDD6FE; border-color: rgba(167, 139, 250, 0.42); }
     .btn-danger { background: var(--danger-soft); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.35); }
     .btn-sm { height: 32px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
 
@@ -63,11 +66,15 @@
       overflow-x: auto;
     }
     .tab-btn {
-      flex: 1; min-width: 140px; height: 36px; border: none; border-radius: 9px;
+      flex: 1; min-width: 145px; height: 38px; border: none; border-radius: 9px;
       background: transparent; color: var(--muted); font: 700 13px/1 inherit;
-      cursor: pointer; white-space: nowrap;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .tab-btn.active { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
+    .tab-pill-cnt {
+      font-size: 11px; padding: 2px 7px; border-radius: 99px;
+      background: var(--emerald-soft); color: #6EE7B7; font-weight: 800;
+    }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
@@ -83,6 +90,21 @@
     .kpi strong { display: block; margin-top: 4px; font-size: 20px; font-weight: 800; }
     .kpi strong.em { color: var(--emerald); }
     .kpi strong.am { color: var(--amber); }
+    .kpi strong.vi { color: var(--violet); }
+
+    .rule-strip {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 12px;
+      color: #A7F3D0;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+    }
 
     .toolbar {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
@@ -106,7 +128,7 @@
       justify-content: space-between; gap: 8px; margin-bottom: 10px;
     }
 
-    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
       padding: 14px; display: flex; flex-direction: column; gap: 9px;
@@ -114,6 +136,7 @@
     }
     .card:hover { border-color: var(--border-strong); }
     .card.is-done { opacity: 0.62; border-color: rgba(16, 185, 129, 0.35); }
+    .card.is-solved { border-color: rgba(167, 139, 250, 0.55); box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.25); }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .badges { display: flex; flex-wrap: wrap; gap: 5px; }
     .badge {
@@ -124,10 +147,60 @@
     .badge.ev-mittel { background: var(--amber-soft); color: #FCD34D; }
     .badge.live { background: var(--sky-soft); color: #7DD3FC; }
     .badge.urgent { background: var(--danger-soft); color: #FCA5A5; }
+    .badge.solved { background: var(--violet-soft); color: #DDD6FE; }
     .val-tag { font-weight: 800; font-size: 14px; color: var(--amber); white-space: nowrap; }
     .card h3 { margin: 0; font-size: 14.5px; line-height: 1.35; font-weight: 750; }
     .card-meta { font-size: 12px; color: var(--muted); line-height: 1.4; }
     .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+
+    /* CROSSWORD SOLUTION INPUT & WORKBENCH */
+    .cw-sol-row {
+      display: flex; gap: 6px; align-items: center;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 8px;
+    }
+    .cw-sol-input {
+      flex: 1; background: transparent; border: none; color: #DDD6FE;
+      font: 800 13.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.08em; text-transform: uppercase; min-width: 0;
+    }
+    .cw-sol-input:focus { outline: none; }
+    .cw-sol-len {
+      font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap;
+      padding: 2px 6px; border-radius: 6px; background: var(--surface-2);
+    }
+
+    .workbench-box {
+      background: linear-gradient(180deg, rgba(167, 139, 250, 0.08), var(--surface) 60%);
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .workbench-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 10px;
+    }
+    .workbench-head h2 { margin: 0; font-size: 16px; }
+    .letter-cells {
+      display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px;
+    }
+    .letter-cell {
+      width: 40px; height: 48px; position: relative;
+      background: var(--bg); border: 1.5px solid var(--border-strong);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    }
+    .letter-cell.filled { border-color: var(--violet); background: rgba(167, 139, 250, 0.12); }
+    .letter-cell input {
+      width: 100%; height: 100%; background: transparent; border: none;
+      color: var(--text); text-align: center; font: 800 18px/1 ui-monospace, monospace;
+      text-transform: uppercase; padding-bottom: 6px;
+    }
+    .letter-cell input:focus { outline: none; }
+    .letter-cell .cell-num {
+      position: absolute; right: 4px; bottom: 2px;
+      font-size: 9.5px; font-weight: 800; color: var(--muted); pointer-events: none;
+    }
 
     .panel-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
@@ -137,7 +210,7 @@
     .panel-box p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.5; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .field label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
-    .field input { width: 100%; }
+    .field input, .field select { width: 100%; }
     .bookmarklet-link {
       display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
       border-radius: 10px; background: linear-gradient(135deg, #10B981, #059669);
@@ -171,14 +244,41 @@
 <body>
   <div class="toast" id="toast">Gespeichert</div>
 
+  <!-- IMPORT MODAL -->
   <div class="modal-bg" id="importModal">
     <div class="modal">
       <h3>📥 JSON-Tranche oder URLs importieren</h3>
-      <p style="margin:0; font-size:12.5px; color:var(--muted);">Füge hier ein komplettes JSON-Array (z. B. Tranche 2–4) oder einzelne URLs (eine pro Zeile) ein. Duplikate werden automatisch übersprungen.</p>
+      <p style="margin:0; font-size:12.5px; color:var(--muted);">Füge ein JSON-Array (z. B. Tranche 2–4) oder einzelne URLs (eine pro Zeile) ein. BILD/Club-Login, Heftkauf, Bücher &amp; Zirkuskarten werden automatisch aussortiert.</p>
       <textarea id="importText" placeholder='[{"title":"...","host":"...","url":"https://...","value":500,"endDate":"2027-01-31"}]'></textarea>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button class="btn" id="closeImportBtn" type="button">Abbrechen</button>
-        <button class="btn btn-primary" id="runImportBtn" type="button">Importieren</button>
+        <button class="btn btn-primary" id="runImportBtn" type="button">Importieren &amp; Prüfen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD CROSSWORD MODAL -->
+  <div class="modal-bg" id="addCwModal">
+    <div class="modal">
+      <h3>🧩 Neues Online-Kreuzworträtsel hinzufügen</h3>
+      <div class="form-grid" style="margin-bottom:0;">
+        <div class="field"><label>Titel / Rätselname</label><input class="input" id="newCwTitle" placeholder="z. B. Stern Rätsel KW 01" /></div>
+        <div class="field"><label>Anbieter</label><input class="input" id="newCwHost" placeholder="z. B. stern.de" /></div>
+        <div class="field"><label>Direkt-URL</label><input class="input" id="newCwUrl" placeholder="https://..." /></div>
+        <div class="field"><label>Gewinn / Preis</label><input class="input" id="newCwPrize" placeholder="z. B. 500 € bar / GOP-Gutschein" /></div>
+        <div class="field"><label>Wert (€)</label><input class="input" id="newCwVal" type="number" value="250" /></div>
+        <div class="field"><label>Turnus / Frist</label>
+          <select id="newCwCadence">
+            <option value="Einmalig">Einmalig</option>
+            <option value="Täglich">Täglich</option>
+            <option value="Wöchentlich" selected>Wöchentlich</option>
+            <option value="Monatlich">Monatlich</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+        <button class="btn" id="closeAddCwBtn" type="button">Abbrechen</button>
+        <button class="btn btn-primary" id="saveAddCwBtn" type="button">Speichern</button>
       </div>
     </div>
   </div>
@@ -186,25 +286,36 @@
   <div class="wrap">
     <header class="topbar">
       <div class="brand">
-        <h1>🎯 Gewinnspiel-Cockpit</h1>
-        <p>Seriöse Gewinnspiele · Anti-Spam-Filter · Live-Aggregator · 100 % lokale Stammdaten</p>
+        <h1>🎯 Gewinnspiel-Cockpit <span style="font-size:12px; color:var(--emerald); font-weight:800;">v1.1</span></h1>
+        <p>Nur High-EV · Kein Login-Zwang · Kein Heftkauf · Keine Bücher/Zirkus · Inkl. Online-Kreuzworträtsel</p>
       </div>
       <div class="top-actions">
         <button class="btn btn-primary" id="syncLiveBtn" type="button">🔄 Live-Feed laden</button>
-        <button class="btn" id="openImportBtn" type="button">📥 Tranche / URLs importieren</button>
+        <button class="btn" id="openImportBtn" type="button">📥 Import</button>
         <button class="btn" id="exportBtn" type="button">⬇️ Backup</button>
       </div>
     </header>
 
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="cockpit" type="button">📋 Gewinnspiele &amp; EV</button>
+      <button class="tab-btn active" data-tab="cockpit" type="button">📋 Gewinnspiele <span class="tab-pill-cnt" id="tabCntDeals">0</span></button>
+      <button class="tab-btn" data-tab="crosswords" type="button">🧩 Kreuzworträtsel <span class="tab-pill-cnt" id="tabCntCw">0</span></button>
       <button class="tab-btn" data-tab="autofill" type="button">⚡ Autofill-Bookmarklet</button>
-      <button class="tab-btn" data-tab="hygiene" type="button">🛡️ E-Mail-Alias &amp; Hygiene</button>
+      <button class="tab-btn" data-tab="hygiene" type="button">🛡️ Filter &amp; E-Mail-Alias</button>
     </nav>
 
+    <!-- TAB 1: HIGH-EV GEWINNSPIELE -->
     <section class="tab-panel active" id="tab-cockpit">
+      <div class="rule-strip">
+        <span>🚫 <strong>Auto-Filter aktiv:</strong></span>
+        <span>✕ BILD / Club-Login</span>
+        <span>✕ Heftkauf-Pflicht</span>
+        <span>✕ Bücher / Wimmelbücher</span>
+        <span>✕ Zirkus &amp; nicht übertragbare Tickets</span>
+        <span>✓ Übertragbare Top-Events (GOP/Musical) erlaubt</span>
+      </div>
+
       <div class="kpis">
-        <div class="kpi"><span>Offene Gewinnspiele</span><strong class="em" id="kpiOpen">0</strong></div>
+        <div class="kpi"><span>Offene High-EV Spiele</span><strong class="em" id="kpiOpen">0</strong></div>
         <div class="kpi"><span>Preispool (offen)</span><strong class="am" id="kpiPool">0 €</strong></div>
         <div class="kpi"><span>Im Lostopf (teilgenommen)</span><strong id="kpiDone">0</strong></div>
         <div class="kpi"><span>Wert im Lostopf</span><strong class="em" id="kpiDoneVal">0 €</strong></div>
@@ -219,7 +330,7 @@
             <option value="Handel & Marken">Handel &amp; Marken</option>
             <option value="Reisen & Lifestyle">Reisen &amp; Lifestyle</option>
             <option value="Tech & Gaming">Tech &amp; Gaming</option>
-            <option value="Regional & Kultur">Regional &amp; Kultur</option>
+            <option value="Events (übertragbar)">Events (GOP / Musical)</option>
           </select>
           <select id="sortSelect">
             <option value="ev_val">Sort: Höchster EV &amp; Wert</option>
@@ -236,17 +347,83 @@
       </div>
 
       <div class="feed-status">
-        <span id="feedInfoText">Startdaten geladen (25 handgeprüfte Gewinnspiele). Klicke „Live-Feed laden“ für frische Quellen.</span>
+        <span id="feedInfoText">Bereinigte High-EV-Liste geladen (ohne Login-/Heft-/Buch-/Zirkus-Aktionen).</span>
         <span id="visibleCountText">0 angezeigt</span>
       </div>
 
       <div class="cards" id="cardsGrid"></div>
     </section>
 
+    <!-- TAB 2: DEDICATED ONLINE CROSSWORDS & SOLVER WORKBENCH -->
+    <section class="tab-panel" id="tab-crosswords">
+      <div class="kpis">
+        <div class="kpi"><span>Offene Online-Rätsel</span><strong class="vi" id="cwKpiOpen">0</strong></div>
+        <div class="kpi"><span>Gelöst (abschickbereit)</span><strong class="am" id="cwKpiSolved">0</strong></div>
+        <div class="kpi"><span>Abgeschickt</span><strong class="em" id="cwKpiDone">0</strong></div>
+        <div class="kpi"><span>Aktives Lösungswort</span><strong class="vi" id="cwKpiActiveWord" style="font-size:15px; font-family:ui-monospace,monospace;">—</strong></div>
+      </div>
+
+      <!-- INTERACTIVE CROSSWORD MASTER WORKBENCH -->
+      <div class="workbench-box">
+        <div class="workbench-head">
+          <h2>🧩 Kreuzworträtsel-Werkbank (Zusammen lösen &amp; direkt absenden)</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <label style="font-size:12px; color:var(--muted); font-weight:700;">Lösungswort-Länge:
+              <select id="wbLenSelect" style="margin-left:4px; padding:5px 8px;">
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14" selected>14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="18">18</option>
+                <option value="20">20</option>
+              </select>
+            </label>
+            <button class="btn btn-violet btn-sm" id="wbPromptBtn" type="button">🤖 Gemini-Screenshot-Prompt kopieren</button>
+            <button class="btn btn-sm" id="wbClearBtn" type="button">Leeren</button>
+          </div>
+        </div>
+        <p style="margin:0; font-size:12.5px; color:var(--muted); line-height:1.45;">
+          <strong>Workflow:</strong> 1) Online-Rätsel unten öffnen → 2) Screenshot im Chat posten (ich löse das komplette Gitter inkl. aller Kreuzungen) → 3) Lösungswort hier oder direkt auf der Rätsel-Karte eintragen &amp; mit 1 Klick kopieren (oder über das <strong>Autofill-Bookmarklet</strong> direkt mit ins Formular schießen!).
+        </p>
+
+        <div class="letter-cells" id="wbCells"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <input class="input" id="wbQuickPaste" placeholder="Fertiges Lösungswort hier einfügen (z. B. WEIHNACHTSBAUM)..." style="flex:1; min-width:220px; text-transform:uppercase; font-weight:700;" />
+          <button class="btn btn-primary btn-sm" id="wbCopyWordBtn" type="button">📋 Lösungswort kopieren</button>
+          <button class="btn btn-amber btn-sm" id="wbCopyPatternBtn" type="button">🔍 Lücken-Muster kopieren</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-row" style="justify-content:space-between;">
+          <div class="toolbar-row" id="cwStatusPills">
+            <button class="pill active" data-cwstatus="open" type="button">Offen &amp; Gelöst</button>
+            <button class="pill" data-cwstatus="done" type="button">Abgeschickt</button>
+            <button class="pill" data-cwstatus="all" type="button">Alle</button>
+          </div>
+          <div class="toolbar-row">
+            <button class="btn btn-primary btn-sm" id="openAddCwBtn" type="button">+ Online-Rätsel hinzufügen</button>
+            <button class="btn btn-sm" id="resetRecurringCwBtn" type="button">🔁 Wiederkehrende zurücksetzen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards" id="cwGrid"></div>
+    </section>
+
+    <!-- TAB 3: AUTOFILL BOOKMARKLET (v1.1: inkl. Lösungswort-Feld!) -->
     <section class="tab-panel" id="tab-autofill">
       <div class="panel-box">
-        <h2>⚡ Lokales Autofill-Bookmarklet (kein Auto-Submit, keine Werbe-Haken)</h2>
-        <p>Deine Stammdaten verlassen niemals deinen Browser. Ziehe den grünen Button in deine Lesezeichenleiste (oder kopiere den Code als neues Lesezeichen). Auf jeder Gewinnspiel-Seite einmal anklicken → Name, Adresse &amp; E-Mail werden sofort eingetragen, Werbe-/Newsletter-Checkboxen bleiben bewusst unangetastet.</p>
+        <h2>⚡ Lokales Autofill-Bookmarklet v1.1 (inkl. Lösungswort-Erkennung!)</h2>
+        <p>Deine Stammdaten verlassen niemals deinen Browser. Ziehe den grünen Button neu in deine Lesezeichenleiste: Er füllt Name, Adresse, Plus-Alias-E-Mail <strong>und automatisch das aktive Kreuzworträtsel-Lösungswort</strong> (falls du im Kreuzworträtsel-Tab eines aktiv gesetzt hast) in Lösungswort-/Stichwort-Felder ein — Werbe-Checkboxen bleiben immer aus.</p>
         <div class="form-grid">
           <div class="field"><label>Vorname</label><input class="input" id="pfFirst" placeholder="Max" /></div>
           <div class="field"><label>Nachname</label><input class="input" id="pfLast" placeholder="Mustermann" /></div>
@@ -256,16 +433,17 @@
           <div class="field"><label>Ort</label><input class="input" id="pfCity" placeholder="Celle" /></div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <a class="bookmarklet-link" id="bookmarkletAnchor" href="#">⚡ Gewinnspiel-Autofill (in Lesezeichen ziehen)</a>
+          <a class="bookmarklet-link" id="bookmarkletAnchor" href="#">⚡ Gewinnspiel-Autofill v1.1 (in Lesezeichen ziehen)</a>
           <button class="btn" id="copyBookmarkletBtn" type="button">📋 Bookmarklet-Code kopieren</button>
         </div>
       </div>
 
       <div class="panel-box">
-        <h2>🧪 Autofill-Test-Sandbox</h2>
-        <p>Klicke auf „Hier lokal testen“, um sofort zu prüfen, wie das Bookmarklet Felder füllt und den Newsletter-Haken sicher aus lässt.</p>
+        <h2>🧪 Autofill-Test-Sandbox (inkl. Lösungswort-Feld)</h2>
+        <p>Teste hier direkt, ob alle Felder + Lösungswort gefüllt werden und der Werbe-Haken leer bleibt.</p>
         <form id="sandboxForm" onsubmit="event.preventDefault();">
           <div class="form-grid">
+            <div class="field"><label>Lösungswort / Stichwort</label><input class="input" name="loesungswort" placeholder="Lösungswort" /></div>
             <div class="field"><label>Vorname</label><input class="input" name="first_name" placeholder="Vorname" /></div>
             <div class="field"><label>Nachname</label><input class="input" name="last_name" placeholder="Nachname" /></div>
             <div class="field"><label>E-Mail</label><input class="input" name="email" type="email" placeholder="E-Mail" /></div>
@@ -284,10 +462,11 @@
       </div>
     </section>
 
+    <!-- TAB 4: FILTER & EMAIL HYGIENE -->
     <section class="tab-panel" id="tab-hygiene">
       <div class="panel-box">
         <h2>🛡️ Plus-Alias-Generator (Spam sofort entlarven)</h2>
-        <p>Wenn du bei jeder Teilnahme eine eindeutige Alias-Adresse wie <code>vorname+kaufland@gmail.com</code> nutzt, siehst du sofort, wer deine Adresse weitergibt, und kannst jeden Absender mit 1 Filterregel stummschalten.</p>
+        <p>Mit einem eindeutigen Alias wie <code>vorname+kaufland@gmail.com</code> siehst du sofort, wer Adressen weitergibt, und blockierst jeden Absender mit 1 Klick.</p>
         <div class="form-grid">
           <div class="field"><label>Veranstalter / Domain</label><input class="input" id="aliasVendor" placeholder="z. B. kaufland" /></div>
           <div class="field"><label>Modus</label>
@@ -302,46 +481,105 @@
       </div>
 
       <div class="panel-box">
-        <h2>✅ Anti-Datenklau-Regeln im Live-Feed</h2>
-        <p>• Bekannte Lead-Broker- &amp; Sponsoren-Domains werden serverseitig in <code>/api/deals</code> automatisch verworfen.<br/>
-        • Aktionen mit Kaufpflicht, 01379-/0900-Hotlines oder Zeitschriften-Abos werden ausgefiltert.<br/>
-        • Alle persönlichen Daten bleiben ausschließlich lokal in deinem Browser (<code>localStorage</code>).</p>
+        <h2>🚫 Aktive Qualitäts- &amp; Anti-Müll-Filter (Server + Browser)</h2>
+        <p>
+          • <strong>Kein Login-/Club-Zwang:</strong> Alle BILD-Portale (BILD, AUTO BILD CLUB, COMPUTER BILD VIP-Club, Bild der Frau, Sport BILD) sind fest gesperrt.<br/>
+          • <strong>Keine Heftkauf-Pflicht:</strong> Print-/Heft-Gewinnspiele (z. B. freundin-Heftcodes, Printausgaben) werden automatisch herausgefiltert.<br/>
+          • <strong>Nur echte Werte &amp; Wiederverkaufswert:</strong> Bücher, Wimmelbücher, DVDs, Zirkuskarten (z. B. Roncalli) und nicht übertragbare/personalisierte Tickets fliegen raus.<br/>
+          • <strong>Hochwertige Events erlaubt:</strong> Übertragbare Gutscheine/Tickets (z. B. GOP Varieté, Musicals) bleiben explizit zugelassen.
+        </p>
+        <button class="btn btn-amber btn-sm" id="runCleanupNowBtn" type="button">🧹 Lokale Liste jetzt nach Regeln bereinigen</button>
       </div>
     </section>
   </div>
 
   <script>
     const STORE_KEY = 'gewinnspiel_cockpit_vercel_v1';
-    const SEED_DEALS = [{"id": "t1_01", "title": "auto motor und sport: Leserwahl BEST CARS 2027 (3 E-Autos)", "host": "auto motor und sport", "url": "https://www.auto-motor-und-sport.de/verkehr/leserwahl-best-cars-2027-waehlen-sie-hier-die-besten-autos-des-jahres/", "category": "Leserwahl/High-EV", "value": 200000, "endDate": "2027-01-31", "effort": "mittel", "ev": "hoch", "notes": "Verlagsgruppe Motor Presse Stuttgart. 3 E-Autos im Gesamtwert über 200.000 €. Keine Kaufpflicht."}, {"id": "t1_02", "title": "AUDIO+stereoplay Leserwahl 2027 (HiFi-Preise)", "host": "connect / AUDIO+stereoplay", "url": "https://www.connect.de/ratgeber/leserwahl-audio-stereoplay-2027-preise-gesamtwert-75000-euro-hifi-3214216.html", "category": "Leserwahl/High-EV", "value": 75000, "endDate": "2027-01-11", "effort": "mittel", "ev": "hoch", "notes": "Gesamtwert 75.000 € an HiFi- & Audio-Preisen. Teilnahmeschluss 11.01.2027."}, {"id": "t1_03", "title": "MOTORRAD-Leserwahl 2027 (Ducati, Kawasaki, KTM od. Triumph)", "host": "MOTORRAD", "url": "https://www.motorradonline.de/motorraeder/motorrad-leserwahl-2027-abstimmen-und-motorrad-gewinnen/", "category": "Leserwahl/High-EV", "value": 30000, "endDate": "2027-01-17", "effort": "mittel", "ev": "hoch", "notes": "Preise über 30.000 € inkl. Wunsch-Motorrad als Hauptgewinn. Bis 17.01.2027."}, {"id": "t1_04", "title": "GÜMA Wohnwagen-Gewinnspiel 2027 (Dethleffs c-joy Active 480 QLK)", "host": "GÜMA Caravan", "url": "https://www.guema-caravan.de/ratgeber/teilnahmebedingungen-wohnwagen-gewinnspiel-2027/", "category": "Reisen & Lifestyle", "value": 24877, "endDate": "2027-02-28", "effort": "mittel", "ev": "hoch", "notes": "Neufahrzeug im Wert von 24.877 €, Teilnahme kostenlos (YouTube/Instagram). Bis 28.02.2027."}, {"id": "t1_05", "title": "Kaufland Silvester-Gewinnspiel: 100× 200 € Geschenkkarte", "host": "Kaufland (Milka/TUC/Oreo)", "url": "https://filiale.kaufland.de/highlights/gewinnspiele/silvester.html", "category": "Handel & Marken", "value": 20000, "endDate": "2027-01-10", "effort": "schnell", "ev": "hoch", "notes": "100 Gewinner à 200 € (sehr gute Trefferquote!). Bis 10.01.2027."}, {"id": "t1_06", "title": "Tchibo × Circus-Theater Roncalli: 24 VIP-Logen-Pakete (inkl. Hannover)", "host": "Tchibo", "url": "https://www.tchibo.de/c/roncalli-gewinnspiel", "category": "Regional & Kultur", "value": 9600, "endDate": "2027-02-02", "effort": "schnell", "ev": "hoch", "notes": "4 Pakete je Stadt (u. a. Hannover): 4 Balkonloge-Tickets + VIP-Tisch + Backstage. Newsletter nötig, bis 02.02.2027."}, {"id": "t1_07", "title": "BUNTE: 6 Nächte Relais & Châteaux Spa-Hotel Jagdhof Tirol + 300 €", "host": "BUNTE", "url": "https://www.bunte.de/family/reisen/gewinne-eine-reise-ins-relais-chateaux-spa-hotel-jagdhof_8d77ef99-5b06-449c-8fe0-5767f6f8c43c.html", "category": "Reisen & Lifestyle", "value": 3500, "endDate": "2027-01-06", "effort": "schnell", "ev": "hoch", "notes": "6 ÜN mit Halbpension für 2 Pers. + 300 € Anreise. Stichwort: Relais & Châteaux Spa Hotel Jagdhof. Bis 06.01.2027 (11 Uhr)."}, {"id": "t1_08", "title": "BUNTE: Royaler Luxusurlaub im Ansitz Steinbock (Südtirol)", "host": "BUNTE", "url": "https://www.bunte.de/family/reisen/bunte-gewinnspiel-royaler-luxusurlaub-fuer-gourmets-und-geniesser_435565dd-4f46-4c79-a2d0-1b54961d64e5.html", "category": "Reisen & Lifestyle", "value": 2500, "endDate": "2027-04-14", "effort": "schnell", "ev": "hoch", "notes": "Gourmet-Luxusurlaub in Villanders/Südtirol. Stichwort: Ansitz Steinbock. Bis 14.04.2027."}, {"id": "t1_09", "title": "promobil Leserwahl: Stellplätze des Jahres 2027 (Sachpreise)", "host": "promobil", "url": "https://www.promobil.de/touren/stellplaetze-des-jahres-2027-leserwahl-waehlen-und-gewinnen/", "category": "Leserwahl/High-EV", "value": 2500, "endDate": "2027-01-18", "effort": "mittel", "ev": "hoch", "notes": "Seriöse Motor-Presse-Leserwahl mit Camping-/Reisemobil-Sachpreisen. Bis 18.01.2027."}, {"id": "t1_10", "title": "essen & trinken: Auszeit im Benen-Diken-Hof (Sylt)", "host": "essen & trinken", "url": "https://aktion.essen-und-trinken.de/lp/themes/benen-diken-hof_gws_2026/", "category": "Reisen & Lifestyle", "value": 1500, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Deutsche Medien-Manufaktur, reines Online-Formular. Endet bald: 03.01.2027!"}, {"id": "t1_11", "title": "AUTO BILD CLUB: Thule Arcos XL ParkSecure Heckbox", "host": "AUTO BILD CLUB", "url": "https://club.autobild.de/gewinnspiele-aktionen/Gewinnen-Sie-eine-Heckbox-von-Thule", "category": "Tech & Gaming", "value": 1400, "endDate": "2027-02-07", "effort": "schnell", "ev": "hoch", "notes": "Kostenlose Teilnahme im AUTO BILD CLUB. Bis 07.02.2027."}, {"id": "t1_12", "title": "COMPUTER BILD VIP-Club: Breville AutoLuxe Kaffeevollautomat", "host": "COMPUTER BILD", "url": "https://vip-club.computerbild.de/gewinnspiele-aktionen/Gewinnen-Sie-einen-Kaffeevollautomaten-von-Breville", "category": "Tech & Gaming", "value": 1000, "endDate": "2027-01-10", "effort": "schnell", "ev": "hoch", "notes": "Kostenloses Gewinnspiel im COMPUTER BILD VIP-Club. Bis 10.01.2027."}, {"id": "t1_13", "title": "AUTO BILD CLUB: FALKEN WILDPEAK Reifensatz", "host": "AUTO BILD CLUB", "url": "https://club.autobild.de/gewinnspiele-aktionen/Gewinnen-Sie-einen-FALKEN-WILDPEAK-Reifensatz", "category": "Handel & Marken", "value": 700, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Kompletter Reifensatz von FALKEN. Endet bald: 03.01.2027!"}, {"id": "t1_14", "title": "freundin Heft 1&2/2027: Große Magazin-Gewinnspiele", "host": "freundin", "url": "https://www.freundin.de/lifestyle/gewinnspiele/gewinnspiele-heft-122027-freundinde", "category": "Reisen & Lifestyle", "value": 1000, "endDate": "2027-01-15", "effort": "schnell", "ev": "mittel", "notes": "Klassisches Verlags-Formular (Burda/freundin). Bis 15.01.2027."}, {"id": "t1_15", "title": "MÜLLER Lifestyle-Gewinnspiel", "host": "MÜLLER Drogerie", "url": "https://www.mueller.de/aktuelles/gewinnspiele/gewinnspiel-lifestyle/", "category": "Handel & Marken", "value": 500, "endDate": "2027-01-15", "effort": "schnell", "ev": "mittel", "notes": "Direktes Händler-Formular auf mueller.de (kein Datenbroker). Bis 15.01.2027."}, {"id": "t1_16", "title": "Gameswelt: Most Wanted 2027 Abstimmung & Technik/Games-Preise", "host": "Gameswelt", "url": "https://www.gameswelt.de/gameswelt-de/gewinnspiel/stimmt-ab-und-gewinnt-tolle-preise-335707", "category": "Tech & Gaming", "value": 500, "endDate": "2027-01-11", "effort": "schnell", "ev": "mittel", "notes": "Kurze Gaming-Abstimmung. Teilnahmeschluss 11.01.2027, 10:00 Uhr."}, {"id": "t1_17", "title": "ELLE: Design-Hocker Artek Zebra Stool 60", "host": "ELLE", "url": "https://www.elle.de/gewinnspiel-artek", "category": "Reisen & Lifestyle", "value": 450, "endDate": "2027-01-08", "effort": "schnell", "ev": "mittel", "notes": "Direktes ELLE-Formular, hochwertiger Design-Klassiker. Bis 08.01.2027."}, {"id": "t1_18", "title": "InStyle × Niche Beauty Lab: 5× Barrier Repair Set (à 75 €)", "host": "InStyle", "url": "https://www.instyle.de/beauty/gewinne-barrier-repair-set-von-niche-beauty-lab", "category": "Reisen & Lifestyle", "value": 375, "endDate": "2027-01-04", "effort": "schnell", "ev": "mittel", "notes": "5 Gewinner, schnelles Verlags-Formular. Bis 04.01.2027."}, {"id": "t1_19", "title": "GAME7DAYS Türchen 24: Teufel CAGE Pro Victrix & Battlefield 6", "host": "GAME7DAYS", "url": "https://game7days.de/2026/12/24/adventskalender-2026-tuerchen-24-weihnachtsfinale/", "category": "Tech & Gaming", "value": 350, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Alle 24 Adventskalender-Türchen bleiben bis 03.01.2027 offen! Wunschgewinn wählen."}, {"id": "t1_20", "title": "GAME7DAYS Türchen 08: Yale Linus L2 Smart Lock (+ Keypad/Bridge)", "host": "GAME7DAYS", "url": "https://game7days.de/2026/12/08/adventskalender-2026-tuerchen-08-smarte-tuerschloesser-von-yale/", "category": "Tech & Gaming", "value": 300, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Smarte Türschlösser von Yale, schnelles Formular. Bis 03.01.2027."}, {"id": "t1_21", "title": "Rindchen's Weinkontor: 5× Blockbuster-Weinpaket (50 Jahre Jubiläum)", "host": "Rindchen's Weinkontor", "url": "https://www.rindchen.de/angebote/angebote/jubilaeumsangebot-januar/", "category": "Handel & Marken", "value": 300, "endDate": "2027-01-31", "effort": "schnell", "ev": "mittel", "notes": "5 Weinpakete (Rot oder Weiß wählbar) vom Hamburger Traditions-Weinhändler. Bis 31.01.2027."}, {"id": "t1_22", "title": "AUTO BILD CLUB: STEINEL PRO HM 2120 Wrap Set", "host": "AUTO BILD CLUB", "url": "https://club.autobild.de/gewinnspiele-aktionen/Gewinnen-Sie-ein-STEINEL-Tools-PRO-HM-2120-Wrap-Set", "category": "Tech & Gaming", "value": 250, "endDate": "2027-01-31", "effort": "schnell", "ev": "mittel", "notes": "Profi-Heißluftgebläse-Set. Kostenlose Teilnahme bis 31.01.2027."}, {"id": "t1_23", "title": "COMPUTER BILD VIP-Club: STEINEL GlueMatic 7011 KF", "host": "COMPUTER BILD", "url": "https://vip-club.computerbild.de/gewinnspiele-aktionen/Gewinnen-Sie-eine-STEINEL-Tools-GlueMatic", "category": "Tech & Gaming", "value": 150, "endDate": "2027-01-10", "effort": "schnell", "ev": "mittel", "notes": "Heißklebepistole-Set von STEINEL. Bis 10.01.2027."}, {"id": "t1_24", "title": "SteinTherme Bad Belzig: 25-Jahre-Gewinnspiel „Einfach mal wir zwei“", "host": "SteinTherme Bad Belzig", "url": "https://www.steintherme.de/25-jahre-gewinnspiel.php", "category": "Reisen & Lifestyle", "value": 200, "endDate": "2027-01-15", "effort": "schnell", "ev": "mittel", "notes": "Kostenlose Teilnahme ohne Kaufpflicht. Bis 15.01.2027."}, {"id": "t1_25", "title": "Celler Presse: 3 lokale Buch- & Wimmelbuch-Verlosungen (Celle)", "host": "Celler Presse", "url": "https://celler-presse.de/category/verlosungen/", "category": "Regional & Kultur", "value": 90, "endDate": "2027-01-10", "effort": "schnell", "ev": "hoch", "notes": "Sehr kleine lokale Teilnehmerzahl (Celle) = hoher Gewinn-EV! Läuft bis 03.01. bzw. 10.01.2027."}];
+    const SEED_DEALS = [{"id": "t1_01", "title": "auto motor und sport: Leserwahl BEST CARS 2027 (3 E-Autos)", "host": "auto motor und sport", "url": "https://www.auto-motor-und-sport.de/verkehr/leserwahl-best-cars-2027-waehlen-sie-hier-die-besten-autos-des-jahres/", "category": "Leserwahl/High-EV", "value": 200000, "endDate": "2027-01-31", "effort": "mittel", "ev": "hoch", "notes": "Motor Presse Stuttgart. 3 E-Autos im Gesamtwert über 200.000 €. Kein Login, keine Kaufpflicht."}, {"id": "t1_02", "title": "AUDIO+stereoplay Leserwahl 2027 (HiFi-Preise)", "host": "connect / AUDIO+stereoplay", "url": "https://www.connect.de/ratgeber/leserwahl-audio-stereoplay-2027-preise-gesamtwert-75000-euro-hifi-3214216.html", "category": "Leserwahl/High-EV", "value": 75000, "endDate": "2027-01-11", "effort": "mittel", "ev": "hoch", "notes": "Gesamtwert 75.000 € an hochwertigen HiFi- & Audio-Preisen (starker Wiederverkaufswert). Bis 11.01.2027."}, {"id": "t1_03", "title": "MOTORRAD-Leserwahl 2027 (Ducati, Kawasaki, KTM od. Triumph)", "host": "MOTORRAD", "url": "https://www.motorradonline.de/motorraeder/motorrad-leserwahl-2027-abstimmen-und-motorrad-gewinnen/", "category": "Leserwahl/High-EV", "value": 30000, "endDate": "2027-01-17", "effort": "mittel", "ev": "hoch", "notes": "Preise über 30.000 € inkl. Wunsch-Motorrad als Hauptgewinn. Bis 17.01.2027."}, {"id": "t1_04", "title": "GÜMA Wohnwagen-Gewinnspiel 2027 (Dethleffs c-joy Active 480 QLK)", "host": "GÜMA Caravan", "url": "https://www.guema-caravan.de/ratgeber/teilnahmebedingungen-wohnwagen-gewinnspiel-2027/", "category": "Reisen & Lifestyle", "value": 24877, "endDate": "2027-02-28", "effort": "mittel", "ev": "hoch", "notes": "Neufahrzeug im Wert von 24.877 €, Teilnahme kostenlos. Bis 28.02.2027."}, {"id": "t1_05", "title": "Kaufland Silvester-Gewinnspiel: 100× 200 € Geschenkkarte", "host": "Kaufland (Milka/TUC/Oreo)", "url": "https://filiale.kaufland.de/highlights/gewinnspiele/silvester.html", "category": "Handel & Marken", "value": 20000, "endDate": "2027-01-10", "effort": "schnell", "ev": "hoch", "notes": "100 Gewinner à 200 € (Bargeldäquivalent, Top-EV!). Direktes Formular bis 10.01.2027."}, {"id": "t1_07", "title": "BUNTE: 6 Nächte Relais & Châteaux Spa-Hotel Jagdhof Tirol + 300 €", "host": "BUNTE", "url": "https://www.bunte.de/family/reisen/gewinne-eine-reise-ins-relais-chateaux-spa-hotel-jagdhof_8d77ef99-5b06-449c-8fe0-5767f6f8c43c.html", "category": "Reisen & Lifestyle", "value": 3500, "endDate": "2027-01-06", "effort": "schnell", "ev": "hoch", "notes": "6 ÜN mit Halbpension für 2 Pers. + 300 € Anreise. Stichwort: Relais & Châteaux Spa Hotel Jagdhof. Bis 06.01.2027."}, {"id": "t1_08", "title": "BUNTE: Royaler Luxusurlaub im Ansitz Steinbock (Südtirol)", "host": "BUNTE", "url": "https://www.bunte.de/family/reisen/bunte-gewinnspiel-royaler-luxusurlaub-fuer-gourmets-und-geniesser_435565dd-4f46-4c79-a2d0-1b54961d64e5.html", "category": "Reisen & Lifestyle", "value": 2500, "endDate": "2027-04-14", "effort": "schnell", "ev": "hoch", "notes": "Gourmet-Luxusurlaub in Villanders/Südtirol. Stichwort: Ansitz Steinbock. Bis 14.04.2027."}, {"id": "t1_09", "title": "promobil Leserwahl: Stellplätze des Jahres 2027 (Sachpreise)", "host": "promobil", "url": "https://www.promobil.de/touren/stellplaetze-des-jahres-2027-leserwahl-waehlen-und-gewinnen/", "category": "Leserwahl/High-EV", "value": 2500, "endDate": "2027-01-18", "effort": "mittel", "ev": "hoch", "notes": "Motor-Presse-Leserwahl mit Camping-/Reisemobil-Sachpreisen. Kein Login, kein Heftkauf. Bis 18.01.2027."}, {"id": "t1_10", "title": "essen & trinken: Auszeit im Benen-Diken-Hof (Sylt)", "host": "essen & trinken", "url": "https://aktion.essen-und-trinken.de/lp/themes/benen-diken-hof_gws_2026/", "category": "Reisen & Lifestyle", "value": 1500, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Reines Online-Formular ohne Login. Endet bald: 03.01.2027!"}, {"id": "t1_15", "title": "MÜLLER Lifestyle-Gewinnspiel", "host": "MÜLLER Drogerie", "url": "https://www.mueller.de/aktuelles/gewinnspiele/gewinnspiel-lifestyle/", "category": "Handel & Marken", "value": 500, "endDate": "2027-01-15", "effort": "schnell", "ev": "mittel", "notes": "Direktes Händler-Formular auf mueller.de (kein Login, kein Datenbroker). Bis 15.01.2027."}, {"id": "t1_16", "title": "Gameswelt: Most Wanted 2027 Abstimmung & Technik/Games-Preise", "host": "Gameswelt", "url": "https://www.gameswelt.de/gameswelt-de/gewinnspiel/stimmt-ab-und-gewinnt-tolle-preise-335707", "category": "Tech & Gaming", "value": 500, "endDate": "2027-01-11", "effort": "schnell", "ev": "mittel", "notes": "Kurze Gaming-Abstimmung mit Hardware-/Gaming-Preisen. Bis 11.01.2027, 10:00 Uhr."}, {"id": "t1_17", "title": "ELLE: Design-Hocker Artek Zebra Stool 60", "host": "ELLE", "url": "https://www.elle.de/gewinnspiel-artek", "category": "Reisen & Lifestyle", "value": 450, "endDate": "2027-01-08", "effort": "schnell", "ev": "hoch", "notes": "Design-Klassiker mit sehr gutem Wiederverkaufswert. Direktes Formular ohne Login bis 08.01.2027."}, {"id": "t1_18", "title": "InStyle × Niche Beauty Lab: 5× Barrier Repair Set (à 75 €)", "host": "InStyle", "url": "https://www.instyle.de/beauty/gewinne-barrier-repair-set-von-niche-beauty-lab", "category": "Reisen & Lifestyle", "value": 375, "endDate": "2027-01-04", "effort": "schnell", "ev": "mittel", "notes": "5 Gewinner, schnelles Online-Formular ohne Login. Bis 04.01.2027."}, {"id": "t1_19", "title": "GAME7DAYS Türchen 24: Teufel CAGE Pro Victrix & Battlefield 6", "host": "GAME7DAYS", "url": "https://game7days.de/2026/12/24/adventskalender-2026-tuerchen-24-weihnachtsfinale/", "category": "Tech & Gaming", "value": 350, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Gaming-Hardware mit gutem Wiederverkaufswert. Alle 24 Türchen bis 03.01.2027 offen!"}, {"id": "t1_20", "title": "GAME7DAYS Türchen 08: Yale Linus L2 Smart Lock (+ Keypad/Bridge)", "host": "GAME7DAYS", "url": "https://game7days.de/2026/12/08/adventskalender-2026-tuerchen-08-smarte-tuerschloesser-von-yale/", "category": "Tech & Gaming", "value": 300, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Smart-Home-Hardware von Yale, schnelles Formular ohne Login. Bis 03.01.2027."}, {"id": "t1_21", "title": "Rindchen's Weinkontor: 5× Blockbuster-Weinpaket (50 Jahre Jubiläum)", "host": "Rindchen's Weinkontor", "url": "https://www.rindchen.de/angebote/angebote/jubilaeumsangebot-januar/", "category": "Handel & Marken", "value": 300, "endDate": "2027-01-31", "effort": "schnell", "ev": "mittel", "notes": "5 hochwertige Weinpakete (Rot/Weiß wählbar), kein Login. Bis 31.01.2027."}, {"id": "t1_24", "title": "SteinTherme Bad Belzig: 25-Jahre-Gewinnspiel „Einfach mal wir zwei“", "host": "SteinTherme Bad Belzig", "url": "https://www.steintherme.de/25-jahre-gewinnspiel.php", "category": "Reisen & Lifestyle", "value": 200, "endDate": "2027-01-15", "effort": "schnell", "ev": "mittel", "notes": "Wellness-Gutschein, direktes Formular ohne Login/Kaufpflicht. Bis 15.01.2027."}];
+    const SEED_CROSSWORDS = [{"id": "cw_01", "title": "Apotheken Umschau — Online-Kreuzworträtsel mit Gewinnspiel", "host": "Apotheken Umschau", "url": "https://www.apotheken-umschau.de/spiele/kreuzwortraetsel/", "cadence": "Monatlich", "prize": "Geld- & Sachpreise (seriös, ohne Login)", "value": 500, "letterCount": 0, "solution": "", "status": "open", "notes": "Eines der saubersten Online-Kreuzworträtsel in DE: kein Account-Zwang, keine Werbe-Weiterleitung."}, {"id": "cw_02", "title": "meine Familie & ich — Online-Rätsel & Gewinnspiele", "host": "Burda / meine Familie & ich", "url": "https://www.meine-familie-und-ich.de/gewinnspiele", "cadence": "Wöchentlich", "prize": "Küchengeräte, Gutscheine & Geldpreise", "value": 500, "letterCount": 0, "solution": "", "status": "open", "notes": "Direktes Online-Formular ohne Registrierung. Starke Sachpreise mit gutem Wiederverkaufswert."}, {"id": "cw_03", "title": "FÜR SIE — Online-Kreuzworträtsel & Rätsel-Gewinnspiele", "host": "FÜR SIE", "url": "https://www.fuersie.de/gewinnspiele", "cadence": "Wöchentlich", "prize": "Geldpreise, Technik, Haushalt & Reisen", "value": 400, "letterCount": 0, "solution": "", "status": "open", "notes": "Nur die kostenlosen Online-Rätsel mitnehmen (ohne Heft-Code). Screenshot machen → im Chat lösen."}, {"id": "cw_04", "title": "BRIGITTE — Online-Gewinnspiele & Rätsel-Aktionen", "host": "BRIGITTE", "url": "https://www.brigitte.de/leben/gewinnspiele/", "cadence": "Wöchentlich", "prize": "Technik, Lifestyle, Reisen & Gutscheine", "value": 500, "letterCount": 0, "solution": "", "status": "open", "notes": "Viele direkt online lösbare Gewinnspiele & Rätsel ohne Login-Zwang."}, {"id": "cw_05", "title": "t-online — Schwedenrätsel & Online-Kreuzworträtsel", "host": "t-online", "url": "https://www.t-online.de/spiele/kreuzwortraetsel/", "cadence": "Täglich", "prize": "Tages-/Wochen-Rätsel & Sonder-Verlosungen", "value": 250, "letterCount": 0, "solution": "", "status": "open", "notes": "Klassisches Online-Schwedenrätsel direkt im Browser ohne Anmeldung."}, {"id": "cw_06", "title": "stern.de — Online-Kreuzworträtsel", "host": "stern", "url": "https://www.stern.de/spiele/kreuzwortraetsel/", "cadence": "Täglich", "prize": "Online-Rätsel & Verlags-Aktionen", "value": 250, "letterCount": 0, "solution": "", "status": "open", "notes": "Sauberes Browser-Kreuzworträtsel, ideal zum schnellen Screenshot-Lösen."}, {"id": "cw_07", "title": "FOCUS online — Kostenloses Online-Kreuzworträtsel", "host": "FOCUS online", "url": "https://www.focus.de/spiele/kreuzwortraetsel/", "cadence": "Täglich", "prize": "Online-Rätsel & Aktions-Verlosungen", "value": 250, "letterCount": 0, "solution": "", "status": "open", "notes": "Direkt spielbar im Browser ohne Club-Registrierung."}, {"id": "cw_08", "title": "GEO — Online-Rätsel & Quiz-Aktionen", "host": "GEO", "url": "https://www.geo.de/wissen/raetsel/", "cadence": "Wöchentlich", "prize": "Reisen, Technik & hochwertige Sachpreise", "value": 300, "letterCount": 0, "solution": "", "status": "open", "notes": "Seriöser Verlag, anspruchsvollere Rätsel = geringere Konkurrenz & höherer EV!"}, {"id": "cw_09", "title": "WEB.DE — Online-Kreuzworträtsel", "host": "WEB.DE", "url": "https://web.de/magazine/spiele/kreuzwortraetsel/", "cadence": "Täglich", "prize": "Tagesrätsel & Aktionspreise", "value": 200, "letterCount": 0, "solution": "", "status": "open", "notes": "Kostenloses Schwedenrätsel ohne Kaufpflicht."}, {"id": "cw_10", "title": "schwedenraetsel.de — Kostenlose Online-Schwedenrätsel", "host": "schwedenraetsel.de", "url": "https://www.schwedenraetsel.de/", "cadence": "Täglich", "prize": "Schwedenrätsel mit Lösungswort-Check", "value": 200, "letterCount": 0, "solution": "", "status": "open", "notes": "Klassisches Gitter-Format wie dein Beispiel-Screenshot — ideal für unseren 1-Klick-Löse-Flow."}];
+    const BLOCKED_DOMAINS = ["planet49", "toluna", "gewinnspiel-club", "gewinn-club", "gratis-gewinnen", "lead-factory", "leadgen", "sponsorenliste", "verbraucher-umfrage", "umfrage-preis", "gutschein-gewinner", "einkaufsgutschein-gratis", "gewinnspiel-deutschland", "preise-sichern", "my-prizes", "win-now", "super-chance", "club-gewinn", "bild.de", "autobild.de", "computerbild.de", "sportbild.de", "bildderfrau.de", "club.autobild", "vip-club.computerbild", "bz-berlin.de", "celler-presse.de", "film-rezensionen.de", "moviebreak.de"];
+    const BLOCKED_KEYWORDS = ["01379", "0900", "sms-teilnahme", "kassenbon", "kaufbeleg", "aktienpaket-abo", "bestellung erforderlich", "nur für abonnenten", "nur für kunden", "zeitschriften-abo", "heftkauf", "heftcode", "heft-code", "im aktuellen heft", "heft 1&2", "heft 1/2", "printausgabe", "club-mitgliedschaft", "vip-club", "auto bild club", "computer bild", "bild der frau", "login erforderlich", "registrierung erforderlich", "anmeldung erforderlich", "buchpaket", "bücherpaket", "wimmelbuch", "taschenbuch", "kinderbuch", "sachbuch", "hörbuch", "buch-verlosung", "buchverlosung", "buch- & wimmelbuch", "roman gewinnen", "zirkus", "circus", "roncalli", "flic flac", "dvd-paket", "blu-ray", "fanpaket", "kinoticket", "kinokarten", "nicht übertragbar", "personalisierte tickets", "personalisiertes ticket"];
+
+    function isDealAllowedClient(d) {
+      const lowUrl = String(d?.url || '').toLowerCase();
+      const lowText = `${d?.title || ''} ${d?.host || ''} ${d?.notes || ''}`.toLowerCase();
+      if (!lowUrl.startsWith('http://') && !lowUrl.startsWith('https://')) return false;
+      if (BLOCKED_DOMAINS.some(bad => lowUrl.includes(bad))) return false;
+      if (BLOCKED_KEYWORDS.some(kw => lowText.includes(kw))) return false;
+      if (/\b(buch|bücher|buecher|roman|ratgeberbuch)\b/i.test(lowText)) return false;
+      return true;
+    }
+
+    function normalizeUrlKey(u) {
+      return String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+    }
 
     function loadStore() {
+      let base = {
+        deals: SEED_DEALS.map(d => ({ ...d, status: 'open' })),
+        crosswords: SEED_CROSSWORDS.map(c => ({ ...c })),
+        profile: { first: '', last: '', email: '', street: '', zip: '', city: '' },
+        activeSolutionWord: '',
+        lastSync: '',
+        schemaVersion: 2
+      };
       try {
         const raw = localStorage.getItem(STORE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.deals)) return parsed;
+          if (parsed && Array.isArray(parsed.deals)) {
+            base.profile = { ...base.profile, ...(parsed.profile || {}) };
+            base.lastSync = parsed.lastSync || '';
+            base.activeSolutionWord = parsed.activeSolutionWord || '';
+
+            // Auto-migrate existing v1.0 deals: keep user's 'done' statuses, purge newly blocked domains/keywords!
+            const cleanedDeals = parsed.deals.filter(d => d.status === 'done' || isDealAllowedClient(d));
+            const seen = new Set(cleanedDeals.map(d => normalizeUrlKey(d.url)));
+            for (const s of SEED_DEALS) {
+              const k = normalizeUrlKey(s.url);
+              if (!seen.has(k)) {
+                cleanedDeals.push({ ...s, status: 'open' });
+                seen.add(k);
+              }
+            }
+            base.deals = cleanedDeals;
+
+            // Merge crosswords (keep user's saved solutions & statuses)
+            if (Array.isArray(parsed.crosswords) && parsed.crosswords.length > 0) {
+              const cwList = parsed.crosswords.filter(c => isDealAllowedClient(c));
+              const cwSeen = new Set(cwList.map(c => normalizeUrlKey(c.url)));
+              for (const sc of SEED_CROSSWORDS) {
+                const ck = normalizeUrlKey(sc.url);
+                if (!cwSeen.has(ck)) {
+                  cwList.push({ ...sc });
+                  cwSeen.add(ck);
+                }
+              }
+              base.crosswords = cwList;
+            }
+          }
         }
       } catch {}
-      return {
-        deals: SEED_DEALS.map(d => ({ ...d, status: 'open' })),
-        profile: { first: '', last: '', email: '', street: '', zip: '', city: '' },
-        lastSync: ''
-      };
+      return base;
     }
 
     let store = loadStore();
     let statusFilter = 'open';
+    let cwStatusFilter = 'open';
+    let wbLength = 14;
+    let wbLetters = Array(14).fill('');
 
     function saveStore() {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
     }
+    saveStore();
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.remove('show'), 2200);
+      window._t = setTimeout(() => el.classList.remove('show'), 2300);
     }
 
     async function copyText(txt, okMsg = 'Kopiert 📋') {
@@ -389,15 +627,13 @@
       return Math.ceil((t - Date.now()) / (1000 * 60 * 60 * 24));
     }
 
-    function normalizeUrlKey(u) {
-      return String(u || '').trim().replace(/\/+$/, '').toLowerCase();
-    }
-
     function mergeIncomingDeals(incoming) {
       const byUrl = new Map(store.deals.map(d => [normalizeUrlKey(d.url), d]));
       let added = 0;
+      let blocked = 0;
       for (const item of incoming) {
         if (!item || !item.url) continue;
+        if (!isDealAllowedClient(item)) { blocked++; continue; }
         const key = normalizeUrlKey(item.url);
         if (byUrl.has(key)) continue;
         let fallbackHost = 'Unbekannt';
@@ -408,11 +644,12 @@
           host: item.host || fallbackHost,
           url: item.url,
           category: item.category || 'Handel & Marken',
-          value: Number(item.value) || 100,
+          value: Number(item.value) || 150,
           endDate: item.endDate || '',
           effort: item.effort || 'schnell',
           ev: item.ev || 'mittel',
           notes: item.notes || '',
+          isEventTicket: Boolean(item.isEventTicket),
           isLive: Boolean(item.isLive),
           status: 'open'
         };
@@ -421,13 +658,15 @@
         added++;
       }
       saveStore();
-      return added;
+      return { added, blocked };
     }
 
+    /* ================= TAB 1: GEWINNSPIELE ================= */
     function renderCockpit() {
       const openDeals = store.deals.filter(d => d.status === 'open');
       const doneDeals = store.deals.filter(d => d.status === 'done');
 
+      document.getElementById('tabCntDeals').textContent = String(openDeals.length);
       document.getElementById('kpiOpen').textContent = String(openDeals.length);
       document.getElementById('kpiPool').textContent = fmtEuro(openDeals.reduce((s, d) => s + (Number(d.value) || 0), 0));
       document.getElementById('kpiDone').textContent = String(doneDeals.length);
@@ -446,12 +685,8 @@
 
       const evRank = { hoch: 3, mittel: 2, niedrig: 1 };
       list.sort((a, b) => {
-        if (sort === 'end_asc') {
-          return (a.endDate || '9999-99-99').localeCompare(b.endDate || '9999-99-99');
-        }
-        if (sort === 'val_desc') {
-          return (Number(b.value) || 0) - (Number(a.value) || 0);
-        }
+        if (sort === 'end_asc') return (a.endDate || '9999-99-99').localeCompare(b.endDate || '9999-99-99');
+        if (sort === 'val_desc') return (Number(b.value) || 0) - (Number(a.value) || 0);
         const diff = (evRank[b.ev] || 1) - (evRank[a.ev] || 1);
         if (diff !== 0) return diff;
         return (Number(b.value) || 0) - (Number(a.value) || 0);
@@ -472,13 +707,14 @@
         const rem = daysUntil(d.endDate);
         const urgentBadge = rem <= 5 && rem >= 0 ? `<span class="badge urgent">⏳ noch ${rem} T.</span>` : '';
         const liveBadge = d.isLive ? '<span class="badge live">LIVE</span>' : '';
+        const eventBadge = d.isEventTicket ? '<span class="badge">🎟️ Übertragbarkeit prüfen</span>' : '';
 
         card.innerHTML = `
           <div class="card-top">
             <div class="badges">
               <span class="badge ev-${d.ev || 'mittel'}">EV: ${(d.ev || 'mittel').toUpperCase()}</span>
               <span class="badge">${d.category || 'Allgemein'}</span>
-              ${urgentBadge}${liveBadge}
+              ${urgentBadge}${liveBadge}${eventBadge}
             </div>
             <span class="val-tag">${fmtEuro(d.value)}</span>
           </div>
@@ -543,11 +779,199 @@
       }
     }
 
-    function buildBookmarkletCode(profile) {
-      const pJson = JSON.stringify(profile);
+    /* ================= TAB 2: KREUZWORTRÄTSEL & WERKBANK ================= */
+    function setActiveSolutionWord(word) {
+      const clean = String(word || '').toUpperCase().replace(/[^A-ZÄÖÜß]/g, '');
+      store.activeSolutionWord = clean;
+      saveStore();
+      document.getElementById('cwKpiActiveWord').textContent = clean ? `${clean} (${clean.length})` : '—';
+      document.getElementById('bookmarkletAnchor').href = buildBookmarkletCode(store.profile, clean);
+    }
+
+    function renderWorkbenchCells() {
+      const wrap = document.getElementById('wbCells');
+      wrap.innerHTML = '';
+      for (let i = 0; i < wbLength; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'letter-cell' + (wbLetters[i] ? ' filled' : '');
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.maxLength = 1;
+        inp.value = wbLetters[i] || '';
+        inp.setAttribute('aria-label', `Buchstabe ${i + 1}`);
+        inp.addEventListener('input', (e) => {
+          const v = (e.target.value || '').toUpperCase().replace(/[^A-ZÄÖÜß]/g, '').slice(0, 1);
+          wbLetters[i] = v;
+          e.target.value = v;
+          cell.classList.toggle('filled', Boolean(v));
+          syncWorkbenchToWord();
+          if (v && i + 1 < wbLength) {
+            wrap.children[i + 1].querySelector('input').focus();
+          }
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !inp.value && i > 0) {
+            wrap.children[i - 1].querySelector('input').focus();
+          }
+        });
+        const num = document.createElement('span');
+        num.className = 'cell-num';
+        num.textContent = String(i + 1);
+        cell.appendChild(inp);
+        cell.appendChild(num);
+        wrap.appendChild(cell);
+      }
+    }
+
+    function syncWorkbenchToWord() {
+      const full = wbLetters.join('');
+      const hasAll = wbLetters.every(ch => Boolean(ch));
+      document.getElementById('wbQuickPaste').value = full;
+      if (hasAll && full.length > 0) {
+        setActiveSolutionWord(full);
+      }
+    }
+
+    function renderCrosswords() {
+      const listAll = store.crosswords || [];
+      const openList = listAll.filter(c => c.status !== 'done');
+      const solvedReady = listAll.filter(c => c.status !== 'done' && (c.solution || '').trim().length > 0);
+      const doneList = listAll.filter(c => c.status === 'done');
+
+      document.getElementById('tabCntCw').textContent = String(openList.length);
+      document.getElementById('cwKpiOpen').textContent = String(openList.length);
+      document.getElementById('cwKpiSolved').textContent = String(solvedReady.length);
+      document.getElementById('cwKpiDone').textContent = String(doneList.length);
+      document.getElementById('cwKpiActiveWord').textContent = store.activeSolutionWord
+        ? `${store.activeSolutionWord} (${store.activeSolutionWord.length})`
+        : '—';
+
+      const filtered = listAll.filter(c => {
+        if (cwStatusFilter === 'open') return c.status !== 'done';
+        if (cwStatusFilter === 'done') return c.status === 'done';
+        return true;
+      });
+
+      const grid = document.getElementById('cwGrid');
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="panel-box" style="grid-column:1/-1; text-align:center;"><p style="margin:0;">Keine Kreuzworträtsel in dieser Ansicht.</p></div>';
+        return;
+      }
+
+      for (const cw of filtered) {
+        const hasSol = Boolean((cw.solution || '').trim());
+        const isDone = cw.status === 'done';
+        const card = document.createElement('article');
+        card.className = 'card' + (isDone ? ' is-done' : (hasSol ? ' is-solved' : ''));
+
+        const statusBadge = isDone
+          ? '<span class="badge ev-hoch">✓ Abgeschickt</span>'
+          : (hasSol ? '<span class="badge solved">✨ Gelöst · bereit</span>' : '<span class="badge">🧩 Offen</span>');
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="badges">
+              ${statusBadge}
+              <span class="badge">${cw.cadence || 'Online'}</span>
+              <span class="badge ev-hoch">Ohne Login/Heft</span>
+            </div>
+            <span class="val-tag">~${fmtEuro(cw.value || 250)}</span>
+          </div>
+          <h3></h3>
+          <div class="card-meta"></div>
+          <div class="cw-sol-row">
+            <input class="cw-sol-input" type="text" placeholder="LÖSUNGSWORT EINTRAGEN..." />
+            <span class="cw-sol-len">0 B.</span>
+          </div>
+          <div class="card-actions"></div>
+        `;
+
+        card.querySelector('h3').textContent = cw.title;
+        card.querySelector('.card-meta').textContent = `${cw.host} · ${cw.prize || 'Online-Gewinnspiel'}${cw.notes ? ' — ' + cw.notes : ''}`;
+
+        const solInp = card.querySelector('.cw-sol-input');
+        const solLen = card.querySelector('.cw-sol-len');
+        solInp.value = cw.solution || '';
+        solLen.textContent = `${(cw.solution || '').length} B.`;
+
+        solInp.addEventListener('input', (e) => {
+          const clean = (e.target.value || '').toUpperCase().replace(/[^A-ZÄÖÜß0-9\- ]/g, '');
+          cw.solution = clean;
+          solLen.textContent = `${clean.replace(/\s+/g, '').length} B.`;
+          if (clean.trim()) setActiveSolutionWord(clean.trim());
+          saveStore();
+          // Update solved counter live
+          const solvedCnt = (store.crosswords || []).filter(x => x.status !== 'done' && (x.solution || '').trim().length > 0).length;
+          document.getElementById('cwKpiSolved').textContent = String(solvedCnt);
+        });
+
+        const act = card.querySelector('.card-actions');
+
+        const openA = document.createElement('a');
+        openA.className = 'btn btn-primary btn-sm';
+        openA.href = cw.url;
+        openA.target = '_blank';
+        openA.rel = 'noopener noreferrer';
+        openA.textContent = '↗ Rätsel öffnen';
+        act.appendChild(openA);
+
+        const copySolBtn = document.createElement('button');
+        copySolBtn.type = 'button';
+        copySolBtn.className = 'btn btn-violet btn-sm';
+        copySolBtn.textContent = '📋 Lösung';
+        copySolBtn.onclick = () => {
+          const w = (cw.solution || '').trim();
+          if (!w) { showToast('Erst Lösungswort eintragen (oder Screenshot im Chat lösen!)'); return; }
+          setActiveSolutionWord(w);
+          copyText(w, `Lösungswort kopiert & fürs Autofill aktiv: ${w}`);
+        };
+        act.appendChild(copySolBtn);
+
+        const aliasBtn = document.createElement('button');
+        aliasBtn.type = 'button';
+        aliasBtn.className = 'btn btn-amber btn-sm';
+        aliasBtn.textContent = '📧 Alias';
+        aliasBtn.onclick = () => {
+          const a = buildAliasForHost(cw.host);
+          if (!a) { showToast('Erst Basis-E-Mail im Tab „Autofill“ eintragen'); return; }
+          copyText(a, `Alias kopiert: ${a}`);
+        };
+        act.appendChild(aliasBtn);
+
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'btn btn-sm';
+        doneBtn.textContent = isDone ? '↩ Offen' : '✓ Abgeschickt';
+        doneBtn.onclick = () => {
+          cw.status = isDone ? 'open' : 'done';
+          saveStore(); renderCrosswords();
+          showToast(cw.status === 'done' ? 'Kreuzworträtsel als abgeschickt markiert 🎯' : 'Wieder auf offen gesetzt');
+        };
+        act.appendChild(doneBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger btn-sm';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Rätsel entfernen';
+        delBtn.onclick = () => {
+          store.crosswords = store.crosswords.filter(x => x.id !== cw.id);
+          saveStore(); renderCrosswords();
+        };
+        act.appendChild(delBtn);
+
+        grid.appendChild(card);
+      }
+    }
+
+    /* ================= AUTOFILL BOOKMARKLET v1.1 ================= */
+    function buildBookmarkletCode(profile, solutionWord = '') {
+      const payload = JSON.stringify({ ...profile, solution: solutionWord || store.activeSolutionWord || '' });
       const body = [
         '(function(){',
-        'const p=' + pJson + ';',
+        'const p=' + payload + ';',
         'const setVal=(el,v)=>{if(!v||el.value)return;const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");if(d&&d.set)d.set.call(el,v);else el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));};',
         'const host=(location.hostname||"").replace(/^www\\./,"").split(".")[0].replace(/[^a-z0-9]/gi,"");',
         'const email=(p.email&&p.email.includes("@")&&host)?p.email.split("@")[0].split("+")[0]+"+"+host+"@"+p.email.split("@")[1]:p.email;',
@@ -557,7 +981,8 @@
         'if(["hidden","submit","button","checkbox","radio","file","password"].includes(t)||el.disabled||el.readOnly)return;',
         'const h=((el.name||"")+" "+(el.id||"")+" "+(el.placeholder||"")+" "+(el.autocomplete||"")).toLowerCase();',
         'let v="";',
-        'if(t==="email"||h.includes("mail"))v=email;',
+        'if(p.solution&&(h.includes("loesung")||h.includes("lösung")||h.includes("solution")||h.includes("antwort")||h.includes("stichwort")||h.includes("codewort")))v=p.solution;',
+        'else if(t==="email"||h.includes("mail"))v=email;',
         'else if(h.includes("vorname")||h.includes("first")||h.includes("given"))v=p.first;',
         'else if(h.includes("nachname")||h.includes("last")||h.includes("family")||h.includes("sur"))v=p.last;',
         'else if(h.includes("name")&&!h.includes("user"))v=(p.first+" "+p.last).trim();',
@@ -566,7 +991,7 @@
         'else if(h.includes("ort")||h.includes("city")||h.includes("stadt"))v=p.city;',
         'if(v){setVal(el,v);n++;}',
         '});',
-        'alert("Gewinnspiel-Autofill: "+n+" Felder ausgefüllt (Newsletter-Haken bleiben aus).");',
+        'alert("Gewinnspiel-Autofill v1.1: "+n+" Felder ausgefüllt (Newsletter-Haken bleiben aus).");',
         '})();'
       ].join('');
       return 'javascript:' + encodeURIComponent(body);
@@ -580,7 +1005,7 @@
       document.getElementById('pfStreet').value = p.street || '';
       document.getElementById('pfZip').value = p.zip || '';
       document.getElementById('pfCity').value = p.city || '';
-      document.getElementById('bookmarkletAnchor').href = buildBookmarkletCode(p);
+      document.getElementById('bookmarkletAnchor').href = buildBookmarkletCode(p, store.activeSolutionWord);
       updateAliasPreview();
     }
 
@@ -597,21 +1022,22 @@
         const res = await fetch('/api/deals', { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        const added = mergeIncomingDeals(data.deals || []);
+        const { added, blocked } = mergeIncomingDeals(data.deals || []);
         store.lastSync = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
         saveStore();
         const okSources = (data.sources || []).filter(s => s.ok).length;
         document.getElementById('feedInfoText').textContent =
-          `Live-Sync ${store.lastSync} Uhr · ${okSources}/${(data.sources || []).length} Quellen aktiv · ${added} neu geladen · Spam-Blacklist aktiv.`;
+          `Live-Sync ${store.lastSync} Uhr · ${okSources}/${(data.sources || []).length} High-EV-Feeds aktiv · ${added} neu · Strenger Filter aktiv.`;
         renderCockpit();
-        showToast(added > 0 ? `${added} frische Gewinnspiele geladen 🎯` : 'Alle Live-Gewinnspiele sind bereits aktuell ✓');
+        showToast(added > 0 ? `${added} neue High-EV Gewinnspiele geladen 🎯` : 'Alle High-EV Gewinnspiele sind aktuell ✓');
       } catch {
-        showToast('Live-Feed nur nach Vercel-Deploy aktiv (Startdaten sind geladen)');
+        showToast('Live-Feed nach Vercel-Deploy aktiv (Startdaten geladen)');
       } finally {
         btn.disabled = false; btn.textContent = '🔄 Live-Feed laden';
       }
     }
 
+    /* ================= EVENT BINDINGS ================= */
     document.querySelectorAll('.tab-btn').forEach(b => {
       b.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
@@ -634,31 +1060,131 @@
     document.getElementById('sortSelect').addEventListener('change', renderCockpit);
     document.getElementById('syncLiveBtn').addEventListener('click', syncLiveFeed);
 
+    // Crossword Workbench Events
+    document.getElementById('wbLenSelect').addEventListener('change', (e) => {
+      wbLength = Number(e.target.value) || 14;
+      wbLetters = Array.from({ length: wbLength }, (_, idx) => wbLetters[idx] || '');
+      renderWorkbenchCells();
+    });
+    document.getElementById('wbQuickPaste').addEventListener('input', (e) => {
+      const clean = (e.target.value || '').toUpperCase().replace(/[^A-ZÄÖÜß]/g, '');
+      if (clean.length > 0 && clean.length <= 20) {
+        wbLength = clean.length;
+        const sel = document.getElementById('wbLenSelect');
+        if ([...sel.options].some(o => Number(o.value) === wbLength)) sel.value = String(wbLength);
+        wbLetters = clean.split('');
+        renderWorkbenchCells();
+        setActiveSolutionWord(clean);
+      } else if (clean.length === 0) {
+        wbLetters = Array(wbLength).fill('');
+        renderWorkbenchCells();
+      }
+    });
+    document.getElementById('wbClearBtn').addEventListener('click', () => {
+      wbLetters = Array(wbLength).fill('');
+      document.getElementById('wbQuickPaste').value = '';
+      setActiveSolutionWord('');
+      renderWorkbenchCells();
+    });
+    document.getElementById('wbCopyWordBtn').addEventListener('click', () => {
+      const w = (document.getElementById('wbQuickPaste').value || wbLetters.join('')).trim().toUpperCase();
+      if (!w) { showToast('Kein Lösungswort eingetragen'); return; }
+      setActiveSolutionWord(w);
+      copyText(w, `Lösungswort kopiert & fürs Autofill aktiv: ${w}`);
+    });
+    document.getElementById('wbCopyPatternBtn').addEventListener('click', () => {
+      const pattern = wbLetters.map(ch => ch || '_').join(' ');
+      const prompt = `Löse dieses Kreuzworträtsel-Lösungswort (${wbLength} Buchstaben): ${pattern}`;
+      copyText(prompt, `Muster kopiert: ${pattern}`);
+    });
+    document.getElementById('wbPromptBtn').addEventListener('click', () => {
+      copyText('Löse dieses Kreuzworträtsel komplett inkl. Kreuzungs-Check und gib mir das exakte Lösungswort + jeden nummerierten Buchstaben aus.', 'Gemini-Löse-Prompt kopiert 🤖');
+    });
+
+    // Crossword List Filters & Modals
+    document.querySelectorAll('#cwStatusPills .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#cwStatusPills .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        cwStatusFilter = p.dataset.cwstatus;
+        renderCrosswords();
+      });
+    });
+    document.getElementById('openAddCwBtn').addEventListener('click', () => document.getElementById('addCwModal').classList.add('open'));
+    document.getElementById('closeAddCwBtn').addEventListener('click', () => document.getElementById('addCwModal').classList.remove('open'));
+    document.getElementById('saveAddCwBtn').addEventListener('click', () => {
+      const title = (document.getElementById('newCwTitle').value || '').trim();
+      const url = (document.getElementById('newCwUrl').value || '').trim();
+      if (!title || !url.startsWith('http')) { showToast('Bitte Titel und gültige URL (https://...) eingeben'); return; }
+      const item = {
+        id: 'cw_' + Math.random().toString(36).slice(2, 10),
+        title,
+        host: (document.getElementById('newCwHost').value || '').trim() || 'Online-Rätsel',
+        url,
+        prize: (document.getElementById('newCwPrize').value || '').trim() || 'Geld- / Sachpreis',
+        value: Number(document.getElementById('newCwVal').value) || 250,
+        cadence: document.getElementById('newCwCadence').value || 'Wöchentlich',
+        letterCount: 0,
+        solution: '',
+        status: 'open',
+        notes: 'Manuell hinzugefügt'
+      };
+      if (!isDealAllowedClient(item)) {
+        showToast('Blockiert: Login-/BILD-/Heft-/Buch-/Zirkus-Regel aktiv 🚫');
+        return;
+      }
+      store.crosswords.unshift(item);
+      saveStore();
+      document.getElementById('newCwTitle').value = '';
+      document.getElementById('newCwUrl').value = '';
+      document.getElementById('newCwHost').value = '';
+      document.getElementById('newCwPrize').value = '';
+      document.getElementById('addCwModal').classList.remove('open');
+      renderCrosswords();
+      showToast('Kreuzworträtsel hinzugefügt 🧩');
+    });
+
+    document.getElementById('resetRecurringCwBtn').addEventListener('click', () => {
+      let n = 0;
+      (store.crosswords || []).forEach(c => {
+        if (c.cadence !== 'Einmalig' && (c.status === 'done' || c.solution)) {
+          c.status = 'open';
+          c.solution = '';
+          n++;
+        }
+      });
+      saveStore();
+      renderCrosswords();
+      showToast(n > 0 ? `${n} wiederkehrende Rätsel für die neue Runde geleert 🔁` : 'Alle wiederkehrenden Rätsel sind bereits offen');
+    });
+
+    // Profile & Sandbox
     [['pfFirst','first'],['pfLast','last'],['pfEmail','email'],['pfStreet','street'],['pfZip','zip'],['pfCity','city']].forEach(([id, key]) => {
       document.getElementById(id).addEventListener('input', (e) => {
         store.profile[key] = e.target.value;
         saveStore();
-        document.getElementById('bookmarkletAnchor').href = buildBookmarkletCode(store.profile);
+        document.getElementById('bookmarkletAnchor').href = buildBookmarkletCode(store.profile, store.activeSolutionWord);
         updateAliasPreview();
       });
     });
     document.getElementById('copyBookmarkletBtn').addEventListener('click', () => {
-      copyText(buildBookmarkletCode(store.profile), 'Bookmarklet-Code kopiert 📋');
+      copyText(buildBookmarkletCode(store.profile, store.activeSolutionWord), 'Bookmarklet-Code v1.1 kopiert 📋');
     });
-
     document.getElementById('runSandboxBtn').addEventListener('click', () => {
       const p = store.profile;
       const form = document.getElementById('sandboxForm');
+      form.querySelector('[name="loesungswort"]').value = store.activeSolutionWord || 'WEIHNACHTSBAUM';
       form.querySelector('[name="first_name"]').value = p.first || 'Max';
       form.querySelector('[name="last_name"]').value = p.last || 'Mustermann';
       form.querySelector('[name="email"]').value = buildAliasForHost('sandbox') || p.email || 'max+sandbox@gmail.com';
       form.querySelector('[name="street"]').value = p.street || 'Musterstraße 12';
       form.querySelector('[name="zip"]').value = p.zip || '29221';
       form.querySelector('[name="city"]').value = p.city || 'Celle';
-      showToast('Sandbox befüllt · Newsletter-Haken bleibt sicher aus ✓');
+      showToast('Sandbox inkl. Lösungswort befüllt · Newsletter bleibt aus ✓');
     });
     document.getElementById('resetSandboxBtn').addEventListener('click', () => document.getElementById('sandboxForm').reset());
 
+    // Alias & Manual Cleanup
     document.getElementById('aliasVendor').addEventListener('input', updateAliasPreview);
     document.getElementById('aliasMode').addEventListener('change', updateAliasPreview);
     document.getElementById('copyAliasBtn').addEventListener('click', () => {
@@ -666,7 +1192,16 @@
       if (!a) { showToast('Erst Basis-E-Mail eintragen'); return; }
       copyText(a, `Alias kopiert: ${a}`);
     });
+    document.getElementById('runCleanupNowBtn').addEventListener('click', () => {
+      const before = store.deals.length;
+      store.deals = store.deals.filter(d => d.status === 'done' || isDealAllowedClient(d));
+      const removed = before - store.deals.length;
+      saveStore();
+      renderCockpit();
+      showToast(removed > 0 ? `${removed} unerwünschte Einträge entfernt 🧹` : 'Liste ist bereits zu 100 % sauber ✓');
+    });
 
+    // Import / Export
     document.getElementById('openImportBtn').addEventListener('click', () => document.getElementById('importModal').classList.add('open'));
     document.getElementById('closeImportBtn').addEventListener('click', () => document.getElementById('importModal').classList.remove('open'));
     document.getElementById('runImportBtn').addEventListener('click', () => {
@@ -683,11 +1218,11 @@
       } else {
         items = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.startsWith('http://') || l.startsWith('https://')).map(url => ({ url }));
       }
-      const added = mergeIncomingDeals(items);
+      const { added, blocked } = mergeIncomingDeals(items);
       document.getElementById('importText').value = '';
       document.getElementById('importModal').classList.remove('open');
       renderCockpit();
-      showToast(`${added} neue Gewinnspiele importiert ✅`);
+      showToast(`${added} importiert` + (blocked > 0 ? ` (${blocked} wegen Filter blockiert)` : ' ✅'));
     });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
@@ -700,7 +1235,9 @@
     });
 
     syncProfileUi();
+    renderWorkbenchCells();
     renderCockpit();
+    renderCrosswords();
   </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/api/deals",
+      "source": "/api/(deals|crosswords)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -1,45 +1,14 @@
 import { SEED_DEALS } from '../lib/seed.js';
+import { BLOCKED_DOMAINS, BLOCKED_KEYWORDS, checkDealQuality } from '../lib/filters.js';
 
-const SPAM_DOMAIN_BLACKLIST = [
-  'planet49', 'toluna', 'gewinnspiel-club', 'gewinn-club', 'gratis-gewinnen',
-  'lead-factory', 'leadgen', 'sponsorenliste', 'verbraucher-umfrage', 'umfrage-preis',
-  'gutschein-gewinner', 'einkaufsgutschein-gratis', 'gewinnspiel-deutschland',
-  'preise-sichern', 'my-prizes', 'win-now', 'super-chance', 'club-gewinn'
-];
-
-const SPAM_KEYWORDS = [
-  '01379', '0900', 'sms-teilnahme', 'kassenbon', 'kaufbeleg', 'aktienpaket-abo',
-  'bestellung erforderlich', 'nur für abonnenten', 'nur für kunden', 'zeitschriften-abo'
-];
-
+// Nur seriöse High-Value-RSS-Quellen (keine Buch-/DVD-Kleinkram-Feeds, keine BILD-Clubs)
 const LIVE_RSS_SOURCES = [
-  {
-    name: 'Film-Rezensionen.de',
-    url: 'https://www.film-rezensionen.de/category/gewinnspiele/feed/',
-    category: 'Regional & Kultur',
-    defaultValue: 60,
-    ev: 'mittel'
-  },
-  {
-    name: 'Celler Presse (Regional)',
-    url: 'https://celler-presse.de/category/verlosungen/feed/',
-    category: 'Regional & Kultur',
-    defaultValue: 40,
-    ev: 'hoch'
-  },
   {
     name: 'GAME7DAYS (Tech & Gaming)',
     url: 'https://game7days.de/category/gewinnspiele/feed/',
     category: 'Tech & Gaming',
     defaultValue: 200,
     ev: 'hoch'
-  },
-  {
-    name: 'Moviebreak',
-    url: 'https://www.moviebreak.de/rss/gewinnspiele',
-    category: 'Regional & Kultur',
-    defaultValue: 50,
-    ev: 'mittel'
   }
 ];
 
@@ -65,7 +34,7 @@ function extractTag(block, tagName) {
   return m ? decodeXmlEntities(m[1]) : '';
 }
 
-function extractEuroValue(text, fallback = 100) {
+function extractEuroValue(text, fallback = 150) {
   const m = String(text || '').match(/(\d{1,3}(?:\.\d{3})+|\d{2,6})\s*(?:€|Euro|EUR)/i);
   if (!m) return fallback;
   const num = parseInt(m[1].replace(/\./g, ''), 10);
@@ -83,37 +52,28 @@ function extractEndDate(text) {
   return '';
 }
 
-function isSafeAndClean(url, title, desc) {
-  const lowUrl = String(url || '').toLowerCase();
-  const lowText = `${title} ${desc}`.toLowerCase();
-  if (!lowUrl.startsWith('http://') && !lowUrl.startsWith('https://')) return false;
-  if (SPAM_DOMAIN_BLACKLIST.some(bad => lowUrl.includes(bad))) return false;
-  if (SPAM_KEYWORDS.some(kw => lowText.includes(kw))) return false;
-  return true;
-}
-
 async function fetchRssSource(src) {
   try {
     const res = await fetch(src.url, {
       headers: {
-        'User-Agent': 'GewinnspielCockpit/1.0 (+private-aggregator)',
+        'User-Agent': 'GewinnspielCockpit/1.1 (+private-aggregator)',
         Accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
       },
       signal: AbortSignal.timeout(5500)
     });
-    if (!res.ok) return { source: src.name, ok: false, count: 0, items: [] };
+    if (!res.ok) return { source: src.name, ok: false, count: 0, filteredOut: 0, items: [] };
     const xml = await res.text();
     const itemBlocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
     const todayIso = new Date().toISOString().slice(0, 10);
     const items = [];
+    let filteredOut = 0;
 
-    for (const block of itemBlocks.slice(0, 20)) {
+    for (const block of itemBlocks.slice(0, 25)) {
       const title = extractTag(block, 'title');
       const link = extractTag(block, 'link');
       const desc = extractTag(block, 'description');
       const pubDate = extractTag(block, 'pubDate');
       if (!title || !link) continue;
-      if (!isSafeAndClean(link, title, desc)) continue;
 
       if (pubDate) {
         const parsed = Date.parse(pubDate);
@@ -127,6 +87,12 @@ async function fetchRssSource(src) {
       if (endDate && endDate < todayIso) continue;
 
       const value = extractEuroValue(`${title} ${desc}`, src.defaultValue);
+      const q = checkDealQuality(link, title, desc, value);
+      if (!q.ok) {
+        filteredOut++;
+        continue;
+      }
+
       const idHash = Buffer.from(link).toString('base64url').slice(0, 14);
       items.push({
         id: `rss_${idHash}`,
@@ -139,12 +105,13 @@ async function fetchRssSource(src) {
         effort: 'schnell',
         ev: value >= 300 ? 'hoch' : src.ev,
         notes: desc ? desc.slice(0, 170) : `Live-Fund aus ${src.name}`,
+        isEventTicket: Boolean(q.isEventTicket),
         isLive: true
       });
     }
-    return { source: src.name, ok: true, count: items.length, items };
+    return { source: src.name, ok: true, count: items.length, filteredOut, items };
   } catch {
-    return { source: src.name, ok: false, count: 0, items: [] };
+    return { source: src.name, ok: false, count: 0, filteredOut: 0, items: [] };
   }
 }
 
@@ -161,10 +128,12 @@ export default async function handler(req, res) {
 
   for (const deal of SEED_DEALS) {
     if (deal.endDate && deal.endDate < todayIso) continue;
+    const q = checkDealQuality(deal.url, deal.title, deal.notes, deal.value);
+    if (!q.ok) continue;
     const norm = deal.url.replace(/\/+$/, '').toLowerCase();
     if (seenUrls.has(norm)) continue;
     seenUrls.add(norm);
-    merged.push({ ...deal, isLive: false });
+    merged.push({ ...deal, isEventTicket: Boolean(q.isEventTicket), isLive: false });
   }
 
   for (const r of results) {
@@ -181,8 +150,8 @@ export default async function handler(req, res) {
   return res.status(200).json({
     updatedAt: new Date().toISOString(),
     total: merged.length,
-    sources: results.map(r => ({ name: r.source, ok: r.ok, count: r.count })),
-    blacklistCount: SPAM_DOMAIN_BLACKLIST.length,
+    sources: results.map(r => ({ name: r.source, ok: r.ok, count: r.count, filteredOut: r.filteredOut })),
+    blacklistRules: BLOCKED_DOMAINS.length + BLOCKED_KEYWORDS.length,
     deals: merged
   });
 }

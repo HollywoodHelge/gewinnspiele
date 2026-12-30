@@ -1,7 +1,7 @@
 {
   "name": "Gewinnspiel-Cockpit",
   "short_name": "Gewinnspiele",
-  "description": "Seriöses Gewinnspiel-Cockpit mit Live-Feed, Anti-Spam-Filter & Autofill-Bookmarklet",
+  "description": "High-EV Gewinnspiel-Cockpit + Online-Kreuzworträtsel-Werkbank & Autofill-Bookmarklet",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0D0F14",

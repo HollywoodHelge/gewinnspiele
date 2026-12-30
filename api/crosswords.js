@@ -1,5 +1,5 @@
 import { SEED_CROSSWORDS } from '../lib/seed.js';
-import { checkDealQuality } from '../lib/filters.js';
+import { checkDealQuality, getDedupeKeys } from '../lib/filters.js';
 import { fetchCommunityPool, parseCustomSourcesParam } from '../lib/community.js';
 
 export default async function handler(req, res) {
@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   const customSources = parseCustomSourcesParam(req.query?.custom || '');
   const pool = await fetchCommunityPool(customSources);
 
-  const seenUrls = new Set();
+  const seen = new Set();
   const merged = [];
   for (const cw of SEED_CROSSWORDS) {
     const q = checkDealQuality(cw.url, cw.title, cw.notes, cw.value || 250, cw.endDate || '', {
@@ -16,16 +16,16 @@ export default async function handler(req, res) {
       entryEmail: cw.entryEmail || ''
     });
     if (!q.ok) continue;
-    const norm = cw.url.replace(/\/+$/, '').toLowerCase();
-    if (seenUrls.has(norm)) continue;
-    seenUrls.add(norm);
+    const keys = getDedupeKeys(cw);
+    if (keys.some(k => seen.has(k))) continue;
+    keys.forEach(k => seen.add(k));
     merged.push({ ...cw, isLive: false });
   }
   for (const item of pool.crosswords) {
     if (merged.length >= 100) break;
-    const norm = item.url.replace(/\/+$/, '').toLowerCase();
-    if (seenUrls.has(norm)) continue;
-    seenUrls.add(norm);
+    const keys = getDedupeKeys(item);
+    if (keys.some(k => seen.has(k))) continue;
+    keys.forEach(k => seen.add(k));
     merged.push(item);
   }
   res.setHeader('Cache-Control', fresh || pool.crosswords.length === 0 ? 'no-store' : 's-maxage=300, stale-while-revalidate=600');

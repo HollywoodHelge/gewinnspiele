@@ -358,7 +358,7 @@
   <div class="wrap">
     <header class="topbar">
       <div class="brand">
-        <h1>🎯 Gewinnspiel-Cockpit <span style="font-size:12px; color:var(--emerald); font-weight:800;">v2.1</span></h1>
+        <h1>🎯 Gewinnspiel-Cockpit <span style="font-size:12px; color:var(--emerald); font-weight:800;">v2.2</span></h1>
         <p>Sprint-Modus · EV/Min.-Ranking · Gmail-Web-Turbo · Chrome-Extension Live-Sync</p>
       </div>
       <div class="top-actions">
@@ -380,12 +380,11 @@
     <!-- TAB 1: HIGH-EV GEWINNSPIELE -->
     <section class="tab-panel active" id="tab-cockpit">
       <div class="rule-strip">
-        <span>🚫 <strong>Live-Filter (v1.5):</strong></span>
-        <span>✕ Abgelaufene</span>
-        <span>✕ Kundennummer / Stadtwerke</span>
-        <span>✕ BILD / Login / Heftkauf</span>
-        <span>✕ Bücher / Zirkus / Kleinkram (&lt;50 €)</span>
-        <span>✓ Negationssicher &amp; 1-Klick-Lösung/Mail</span>
+        <span>🚫 <strong>Auto-Filter &amp; Dedupe (v2.2):</strong></span>
+        <span>✕ Doppelte</span>
+        <span>✕ [Tel] / (Mit reg.) / START-Zukunft</span>
+        <span>✕ BILD / Kundennummer / Stadtwerke</span>
+        <span>✕ Abgelaufene / Bücher / Kino / Zirkus</span>
       </div>
 
       <div class="sprint-bar">
@@ -666,7 +665,7 @@
           • <strong>Kein Login-/Club-Zwang &amp; kein Heftkauf:</strong> BILD-Portale, Club-Logins, Print-Heftcodes, Bücher, Zirkuskarten und nicht übertragbare Tickets fliegen automatisch raus.<br/>
           • <strong>PDF-E-Mail-Direktversand:</strong> Bei PDF-Rätseln mit E-Mail-Teilnahme wird die Adresse direkt sichtbar angezeigt und per 1 Klick inkl. Lösungswort &amp; deiner Adresse als fertige Mail geöffnet.
         </p>
-        <button class="btn btn-amber btn-sm" id="runCleanupNowBtn" type="button">🧹 Lokale Liste jetzt nach Regeln bereinigen</button>
+        <button class="btn btn-amber btn-sm" id="runCleanupNowBtn" type="button">🧹 Liste bereinigen &amp; Duplikate entfernen</button>
       </div>
     </section>
   </div>
@@ -675,8 +674,8 @@
     const STORE_KEY = 'gewinnspiel_cockpit_vercel_v1';
     const SEED_DEALS = [{"id": "t1_01", "title": "auto motor und sport: Leserwahl BEST CARS 2027 (3 E-Autos)", "host": "auto motor und sport", "url": "https://www.auto-motor-und-sport.de/verkehr/leserwahl-best-cars-2027-waehlen-sie-hier-die-besten-autos-des-jahres/", "category": "Leserwahl/High-EV", "value": 200000, "endDate": "2027-01-31", "effort": "mittel", "ev": "hoch", "notes": "Motor Presse Stuttgart. 3 E-Autos im Gesamtwert über 200.000 €. Kein Login, keine Kaufpflicht."}, {"id": "t1_02", "title": "AUDIO+stereoplay Leserwahl 2027 (HiFi-Preise)", "host": "connect / AUDIO+stereoplay", "url": "https://www.connect.de/ratgeber/leserwahl-audio-stereoplay-2027-preise-gesamtwert-75000-euro-hifi-3214216.html", "category": "Leserwahl/High-EV", "value": 75000, "endDate": "2027-01-11", "effort": "mittel", "ev": "hoch", "notes": "Gesamtwert 75.000 € an hochwertigen HiFi- & Audio-Preisen (starker Wiederverkaufswert). Bis 11.01.2027."}, {"id": "t1_03", "title": "MOTORRAD-Leserwahl 2027 (Ducati, Kawasaki, KTM od. Triumph)", "host": "MOTORRAD", "url": "https://www.motorradonline.de/motorraeder/motorrad-leserwahl-2027-abstimmen-und-motorrad-gewinnen/", "category": "Leserwahl/High-EV", "value": 30000, "endDate": "2027-01-17", "effort": "mittel", "ev": "hoch", "notes": "Preise über 30.000 € inkl. Wunsch-Motorrad als Hauptgewinn. Bis 17.01.2027."}, {"id": "t1_04", "title": "GÜMA Wohnwagen-Gewinnspiel 2027 (Dethleffs c-joy Active 480 QLK)", "host": "GÜMA Caravan", "url": "https://www.guema-caravan.de/ratgeber/teilnahmebedingungen-wohnwagen-gewinnspiel-2027/", "category": "Reisen & Lifestyle", "value": 24877, "endDate": "2027-02-28", "effort": "mittel", "ev": "hoch", "notes": "Neufahrzeug im Wert von 24.877 €, Teilnahme kostenlos. Bis 28.02.2027."}, {"id": "t1_05", "title": "Kaufland Silvester-Gewinnspiel: 100× 200 € Geschenkkarte", "host": "Kaufland (Milka/TUC/Oreo)", "url": "https://filiale.kaufland.de/highlights/gewinnspiele/silvester.html", "category": "Handel & Marken", "value": 20000, "endDate": "2027-01-10", "effort": "schnell", "ev": "hoch", "notes": "100 Gewinner à 200 € (Bargeldäquivalent, Top-EV!). Direktes Formular bis 10.01.2027."}, {"id": "t1_07", "title": "BUNTE: 6 Nächte Relais & Châteaux Spa-Hotel Jagdhof Tirol + 300 €", "host": "BUNTE", "url": "https://www.bunte.de/family/reisen/gewinne-eine-reise-ins-relais-chateaux-spa-hotel-jagdhof_8d77ef99-5b06-449c-8fe0-5767f6f8c43c.html", "category": "Reisen & Lifestyle", "value": 3500, "endDate": "2027-01-06", "effort": "schnell", "ev": "hoch", "notes": "6 ÜN mit Halbpension für 2 Pers. + 300 € Anreise. Stichwort: Relais & Châteaux Spa Hotel Jagdhof. Bis 06.01.2027."}, {"id": "t1_08", "title": "BUNTE: Royaler Luxusurlaub im Ansitz Steinbock (Südtirol)", "host": "BUNTE", "url": "https://www.bunte.de/family/reisen/bunte-gewinnspiel-royaler-luxusurlaub-fuer-gourmets-und-geniesser_435565dd-4f46-4c79-a2d0-1b54961d64e5.html", "category": "Reisen & Lifestyle", "value": 2500, "endDate": "2027-04-14", "effort": "schnell", "ev": "hoch", "notes": "Gourmet-Luxusurlaub in Villanders/Südtirol. Stichwort: Ansitz Steinbock. Bis 14.04.2027."}, {"id": "t1_09", "title": "promobil Leserwahl: Stellplätze des Jahres 2027 (Sachpreise)", "host": "promobil", "url": "https://www.promobil.de/touren/stellplaetze-des-jahres-2027-leserwahl-waehlen-und-gewinnen/", "category": "Leserwahl/High-EV", "value": 2500, "endDate": "2027-01-18", "effort": "mittel", "ev": "hoch", "notes": "Motor-Presse-Leserwahl mit Camping-/Reisemobil-Sachpreisen. Kein Login, kostenlos online. Bis 18.01.2027."}, {"id": "t1_10", "title": "essen & trinken: Auszeit im Benen-Diken-Hof (Sylt)", "host": "essen & trinken", "url": "https://aktion.essen-und-trinken.de/lp/themes/benen-diken-hof_gws_2026/", "category": "Reisen & Lifestyle", "value": 1500, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Reines Online-Formular ohne Login. Endet bald: 03.01.2027!"}, {"id": "t1_15", "title": "MÜLLER Lifestyle-Gewinnspiel", "host": "MÜLLER Drogerie", "url": "https://www.mueller.de/aktuelles/gewinnspiele/gewinnspiel-lifestyle/", "category": "Handel & Marken", "value": 500, "endDate": "2027-01-15", "effort": "schnell", "ev": "mittel", "notes": "Direktes Händler-Formular auf mueller.de (kein Login, kein Datenbroker). Bis 15.01.2027."}, {"id": "t1_16", "title": "Gameswelt: Most Wanted 2027 Abstimmung & Technik/Games-Preise", "host": "Gameswelt", "url": "https://www.gameswelt.de/gameswelt-de/gewinnspiel/stimmt-ab-und-gewinnt-tolle-preise-335707", "category": "Tech & Gaming", "value": 500, "endDate": "2027-01-11", "effort": "schnell", "ev": "mittel", "notes": "Kurze Gaming-Abstimmung mit Hardware-/Gaming-Preisen. Bis 11.01.2027, 10:00 Uhr."}, {"id": "t1_17", "title": "ELLE: Design-Hocker Artek Zebra Stool 60", "host": "ELLE", "url": "https://www.elle.de/gewinnspiel-artek", "category": "Reisen & Lifestyle", "value": 450, "endDate": "2027-01-08", "effort": "schnell", "ev": "hoch", "notes": "Design-Klassiker mit sehr gutem Wiederverkaufswert. Direktes Formular ohne Login bis 08.01.2027."}, {"id": "t1_18", "title": "InStyle × Niche Beauty Lab: 5× Barrier Repair Set (à 75 €)", "host": "InStyle", "url": "https://www.instyle.de/beauty/gewinne-barrier-repair-set-von-niche-beauty-lab", "category": "Reisen & Lifestyle", "value": 375, "endDate": "2027-01-04", "effort": "schnell", "ev": "mittel", "notes": "5 Gewinner, schnelles Online-Formular ohne Login. Bis 04.01.2027."}, {"id": "t1_19", "title": "GAME7DAYS Türchen 24: Teufel CAGE Pro Victrix & Battlefield 6", "host": "GAME7DAYS", "url": "https://game7days.de/2026/12/24/adventskalender-2026-tuerchen-24-weihnachtsfinale/", "category": "Tech & Gaming", "value": 350, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Gaming-Hardware mit gutem Wiederverkaufswert. Alle 24 Türchen bis 03.01.2027 offen!"}, {"id": "t1_20", "title": "GAME7DAYS Türchen 08: Yale Linus L2 Smart Lock (+ Keypad/Bridge)", "host": "GAME7DAYS", "url": "https://game7days.de/2026/12/08/adventskalender-2026-tuerchen-08-smarte-tuerschloesser-von-yale/", "category": "Tech & Gaming", "value": 300, "endDate": "2027-01-03", "effort": "schnell", "ev": "hoch", "notes": "Smart-Home-Hardware von Yale, schnelles Formular ohne Login. Bis 03.01.2027."}, {"id": "t1_21", "title": "Rindchen's Weinkontor: 5× Blockbuster-Weinpaket (50 Jahre Jubiläum)", "host": "Rindchen's Weinkontor", "url": "https://www.rindchen.de/angebote/angebote/jubilaeumsangebot-januar/", "category": "Handel & Marken", "value": 300, "endDate": "2027-01-31", "effort": "schnell", "ev": "mittel", "notes": "5 hochwertige Weinpakete (Rot/Weiß wählbar), kein Login. Bis 31.01.2027."}, {"id": "t1_24", "title": "SteinTherme Bad Belzig: 25-Jahre-Gewinnspiel „Einfach mal wir zwei“", "host": "SteinTherme Bad Belzig", "url": "https://www.steintherme.de/25-jahre-gewinnspiel.php", "category": "Reisen & Lifestyle", "value": 200, "endDate": "2027-01-15", "effort": "schnell", "ev": "mittel", "notes": "Wellness-Gutschein, direktes Formular ohne Login/Kaufpflicht. Bis 15.01.2027."}];
     const SEED_CROSSWORDS = [{"id": "cw_v13_01", "title": "Rindchen's Weinkontor: Dezember-Kreuzworträtsel (5× 6er-Weinpaket)", "host": "Rindchen's Weinkontor", "url": "https://www.rindchen.de/media/a7/da/6b/1794999987/Raetsel-12-2026.pdf?ts=1794999987", "entryUrl": "https://www.rindchen.de/raetsel12", "entryEmail": "", "emailSubject": "", "endDate": "2026-12-31", "cadence": "Einmalig", "prize": "5× 6er-Weinpaket „L'Héritage du Coeur“ (à 106,80 €)", "value": 534, "solution": "GENUSSVERBINDET", "status": "open", "notes": "Einsendeschluss laut PDF: 31.12.2026 (morgen!). Direktes Online-Formular, Lösungswort schon eingetragen."}, {"id": "cw_v13_02", "title": "MÜLLER Lifestyle-Kreuzworträtsel (PDF + Online-Formular)", "host": "MÜLLER Drogerie", "url": "https://www.mueller.de/aktuelles/gewinnspiele/gewinnspiel-lifestyle/", "entryUrl": "https://www.mueller.de/aktuelles/gewinnspiele/gewinnspiel-lifestyle/", "entryEmail": "", "emailSubject": "", "endDate": "2027-01-15", "cadence": "Einmalig", "prize": "Lifestyle-Sachpreise (PDF + Online-Formular direkt auf der Seite)", "value": 500, "solution": "WEIHNACHTSBAUM", "status": "open", "notes": "Offene Online-Teilnahme ohne Anmeldung. Lösungswort bereits geprüft & eingetragen."}, {"id": "cw_v13_03", "title": "prisma Digitaler Rätselspaß (KW 52 — Online-Epaper)", "host": "prisma", "url": "https://www.prisma.de/raetsel/epaper/TwrNi6", "entryUrl": "https://www.prisma.de/raetsel/epaper/TwrNi6", "entryEmail": "", "emailSubject": "", "endDate": "2027-01-08", "cadence": "Wöchentlich", "prize": "prisma-Wochenpreise (kostenlose Online-Teilnahme im E-Paper nutzen)", "value": 250, "solution": "GESCHENKBAND", "status": "open", "notes": "Direktlink aus dem Rätsel (epaper/TwrNi6) — kostenpflichtige Telefonnummern ignorieren. Lösungswort bereits eingetragen."}];
-    const BLOCKED_DOMAINS = ["planet49", "toluna", "gewinnspiel-club", "gewinn-club", "gratis-gewinnen", "lead-factory", "leadgen", "sponsorenliste", "verbraucher-umfrage", "umfrage-preis", "gutschein-gewinner", "einkaufsgutschein-gratis", "gewinnspiel-deutschland", "preise-sichern", "my-prizes", "win-now", "super-chance", "club-gewinn", "bild.de", "autobild.de", "computerbild.de", "sportbild.de", "bildderfrau.de", "club.autobild", "vip-club.computerbild", "bz-berlin.de", "stadtwerke-", "sw-pritzwalk.de", "enwag.de", "celler-presse.de", "film-rezensionen.de", "moviebreak.de"];
-    const BLOCKED_KEYWORDS = ["01379", "0900", "sms-teilnahme", "kassenbon", "kaufbeleg", "aktienpaket-abo", "bestellung erforderlich", "nur für abonnenten", "nur für kunden", "zeitschriften-abo", "kundennummer", "kunden-nr", "vertragsnummer", "mitgliedsnummer", "mitglieder-nr", "heftcode", "heft-code", "produktcode", "aktionscode auf der packung", "club-mitgliedschaft", "vip-club", "auto bild club", "computer bild", "bild der frau", "login erforderlich", "registrierung erforderlich", "anmeldung erforderlich", "stadtwerke", "kundenmagazin", "kundenzeitschrift", "regionaler gutschein", "lokaler gutschein", "buchpaket", "bücherpaket", "wimmelbuch", "taschenbuch", "kinderbuch", "sachbuch", "hörbuch", "buch-verlosung", "buchverlosung", "buch- & wimmelbuch", "roman gewinnen", "zirkus", "circus", "roncalli", "flic flac", "dvd-paket", "blu-ray", "fanpaket", "kinoticket", "kinokarten", "freikarten für den zirkus", "nicht übertragbar", "personalisierte tickets", "personalisiertes ticket", "ausweispflicht beim einlass"];
+    const BLOCKED_DOMAINS = ["planet49", "toluna", "gewinnspiel-club", "gewinn-club", "gratis-gewinnen", "lead-factory", "leadgen", "sponsorenliste", "verbraucher-umfrage", "umfrage-preis", "gutschein-gewinner", "einkaufsgutschein-gratis", "gewinnspiel-deutschland", "preise-sichern", "my-prizes", "win-now", "super-chance", "club-gewinn", "bild.de", "autobild.de", "computerbild.de", "sportbild.de", "bildderfrau.de", "club.autobild", "vip-club.computerbild", "bz-berlin.de", "stadtwerke-", "sw-pritzwalk.de", "enwag.de", "celler-presse.de", "film-rezensionen.de", "moviebreak.de", "kino.de", "filmstarts.de", "cinema.de"];
+    const BLOCKED_KEYWORDS = ["01379", "0900", "sms-teilnahme", "kassenbon", "kaufbeleg", "aktienpaket-abo", "bestellung erforderlich", "nur für abonnenten", "nur für kunden", "zeitschriften-abo", "kundennummer", "kunden-nr", "vertragsnummer", "mitgliedsnummer", "mitglieder-nr", "heftcode", "heft-code", "produktcode", "aktionscode auf der packung", "club-mitgliedschaft", "vip-club", "auto bild club", "computer bild", "bild der frau", "login erforderlich", "registrierung erforderlich", "anmeldung erforderlich", "(mit reg.)", "(mit reg)", "(reg.)", "(reg)", "mit registrierung", "mit anmeldung", "nur für mitglieder", "account erforderlich", "kundenkonto erforderlich", "mit kundenkonto", "[tel]", "(tel)", "telefongewinnspiel", "telefon-gewinnspiel", "postkarten-gewinnspiel", "nur per telefon", "per anruf teilnehmen", "stadtwerke", "kundenmagazin", "kundenzeitschrift", "regionaler gutschein", "lokaler gutschein", "buchpaket", "bücherpaket", "wimmelbuch", "taschenbuch", "kinderbuch", "sachbuch", "hörbuch", "buch-verlosung", "buchverlosung", "buch- & wimmelbuch", "roman gewinnen", "zirkus", "circus", "roncalli", "flic flac", "dvd-paket", "blu-ray", "fanpaket", "kinoticket", "kinokarten", "kinofreikarten", "kinopremiere", "filmpremiere", "premiere mit cast", "freikarten für den zirkus", "nicht übertragbar", "personalisierte tickets", "personalisiertes ticket", "ausweispflicht beim einlass", "dürfen nicht im forum", "im forum eingetragen werden", "forenregeln", "willkommen im forum"];
     const PRINT_ONLY_KEYWORDS = ["heftkauf", "im aktuellen heft", "heft 1&2", "heft 1/2", "printausgabe"];
 
     const MIN_VALUE_EUR = 50;
@@ -702,12 +701,119 @@
         .replace(/\b(?:kein|keine|keinen|keinem|ohne|nicht)\s+[a-zäöüß0-9\-\/]{2,28}/gi, ' ');
     }
 
+    const TRACKING_PARAMS_CLIENT = new Set([
+      'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
+      'fbclid', 'gclid', 'dclid', 'msclkid', 'yclid', 'mc_cid', 'mc_eid', 'ref', 'ref_src', 'oc', 'si', 's'
+    ]);
+
+    function extractFutureStartClient(text) {
+      const s = String(text || '');
+      const m = s.match(/\b(?:start|startet|ab)\s*[:=\-]?\s*(?:am\s+)?(\d{1,2})\.(\d{1,2})\.(202[6-9]|2[6-9])\b/i);
+      if (!m) return '';
+      const y = m[3].length === 2 ? '20' + m[3] : m[3];
+      const iso = `${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+      return iso > getTodayIso() ? iso : '';
+    }
+
+    function isBlockedPublisherClient(d) {
+      const tLow = String(d?.title || '').trim().toLowerCase();
+      if (/(?:\s[-–—|]\s*(?:bild|bild\.de|auto bild|computer bild|sport bild|bild der frau|b\.z\.))$/.test(tLow)) return true;
+      const hLow = String(d?.host || '').trim().toLowerCase();
+      if (/^(?:bild|bild\.de|auto bild|computer bild|sport bild|bild der frau|b\.z\.)$/i.test(hLow)) return true;
+      return false;
+    }
+
+    function canonicalizeUrlClient(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return '';
+      if (s.toLowerCase().startsWith('mailto:')) return s.toLowerCase().split('?')[0];
+      try {
+        const u = new URL(s);
+        const host = u.hostname.replace(/^www\./i, '').toLowerCase();
+        const path = u.pathname.replace(/\/+$/, '').toLowerCase();
+        const kept = [];
+        for (const [k, v] of u.searchParams.entries()) {
+          const kl = k.toLowerCase();
+          if (TRACKING_PARAMS_CLIENT.has(kl) || kl.startsWith('utm_')) continue;
+          kept.push([kl, v]);
+        }
+        kept.sort((a, b) => a[0].localeCompare(b[0]));
+        const qs = kept.length ? '?' + kept.map(([k, v]) => `${k}=${v}`).join('&') : '';
+        return `https://${host}${path}${qs}`;
+      } catch {
+        return s.replace(/\/+$/, '').toLowerCase();
+      }
+    }
+
+    function titleFingerprintClient(title) {
+      const norm = String(title || '')
+        .toLowerCase()
+        .replace(/\s[-–—|]\s[^-–—|]{2,35}$/, '')
+        .replace(/\b(?:ess|start|bis|einsendeschluss|teilnahmeschluss)\s*[:=\-]?\s*[\d.]+.*$/i, '')
+        .replace(/\b\d{1,2}\.\d{1,2}\.(?:20\d{2}|\d{2})?\b/g, '')
+        .replace(/[^a-z0-9äöüß]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return norm.length >= 14 ? norm.slice(0, 72) : '';
+    }
+
+    function getDedupeKeysClient(item) {
+      const keys = [];
+      const u1 = canonicalizeUrlClient(item?.url || '');
+      const u2 = canonicalizeUrlClient(item?.entryUrl || '');
+      const u3 = canonicalizeUrlClient(item?.sourceThreadUrl || '');
+      if (u1 && !u1.startsWith('mailto:') && u1 !== 'https://gewinn-portal.de') keys.push('u:' + u1);
+      if (u2 && u2 !== u1 && !u2.startsWith('mailto:') && u2 !== 'https://gewinn-portal.de') keys.push('u:' + u2);
+      if (u3 && u3 !== u1 && u3 !== u2) keys.push('t:' + u3);
+      if (item?.entryEmail) {
+        keys.push('m:' + String(item.entryEmail).trim().toLowerCase() + '|' + String(item.emailSubject || item.title || '').trim().toLowerCase().slice(0, 40));
+      }
+      const tf = titleFingerprintClient(item?.title || '');
+      if (tf) keys.push('f:' + tf);
+      return keys;
+    }
+
+    function dedupeListKeepBest(list, externalSeen = null) {
+      // Priority: done (4) > open+solution/email (3) > open (2) > ignored (1)
+      const rank = (x) => {
+        if (x.status === 'done') return 4;
+        if (x.status === 'ignored') return 1;
+        return (x.solution || x.entryEmail) ? 3 : 2;
+      };
+      const sorted = [...list].sort((a, b) => rank(b) - rank(a));
+      const keyToItem = new Map();
+      const out = [];
+      for (const item of sorted) {
+        const keys = getDedupeKeysClient(item);
+        if (externalSeen && keys.some(k => externalSeen.has(k))) continue;
+        let existing = null;
+        for (const k of keys) {
+          if (keyToItem.has(k)) { existing = keyToItem.get(k); break; }
+        }
+        if (existing) {
+          if (!existing.solution && item.solution) existing.solution = String(item.solution).toUpperCase();
+          if (!existing.entryEmail && item.entryEmail) existing.entryEmail = item.entryEmail;
+          if (!existing.emailSubject && item.emailSubject) existing.emailSubject = item.emailSubject;
+          if (!existing.sourceThreadUrl && item.sourceThreadUrl) existing.sourceThreadUrl = item.sourceThreadUrl;
+          if (!existing.endDate && item.endDate) existing.endDate = item.endDate;
+          if ((Number(item.value) || 0) > (Number(existing.value) || 0)) existing.value = item.value;
+          continue;
+        }
+        out.push(item);
+        keys.forEach(k => keyToItem.set(k, item));
+        if (externalSeen) keys.forEach(k => externalSeen.add(k));
+      }
+      return out;
+    }
+
     function isDealAllowedClient(d, { allowExpired = false } = {}) {
       const lowUrl = String(d?.url || '').toLowerCase();
       const hasValidTarget = lowUrl.startsWith('http://') || lowUrl.startsWith('https://') || (Boolean(d?.entryEmail) && lowUrl.startsWith('mailto:'));
       if (!hasValidTarget) return false;
       if (!allowExpired && isExpiredDateClient(d?.endDate)) return false;
+      if (extractFutureStartClient(`${d?.title || ''} ${d?.notes || ''}`)) return false;
       if (BLOCKED_DOMAINS.some(bad => lowUrl.includes(bad))) return false;
+      if (isBlockedPublisherClient(d)) return false;
       const cleanedText = stripNegationsClient(`${d?.title || ''} ${d?.host || ''} ${d?.prize || ''} ${d?.notes || ''}`);
       const hasSol = Boolean((d?.solution || '').trim());
       if (BLOCKED_KEYWORDS.some(kw => cleanedText.includes(kw))) return false;
@@ -811,7 +917,7 @@
         customFeeds: [],
         lastSources: [],
         lastSync: '',
-        schemaVersion: 5
+        schemaVersion: 6
       };
       try {
         const raw = localStorage.getItem(STORE_KEY);
@@ -824,37 +930,36 @@
             base.customFeeds = Array.isArray(parsed.customFeeds) ? parsed.customFeeds : [];
             base.lastSources = Array.isArray(parsed.lastSources) ? parsed.lastSources : [];
 
-            // Auto-migrate existing v1.0 deals: keep user's 'done' statuses, purge newly blocked domains/keywords!
-            const cleanedDeals = parsed.deals.filter(d => d.status === 'done' || isDealAllowedClient(d));
-            const seen = new Set(cleanedDeals.map(d => normalizeUrlKey(d.url)));
-            for (const s of SEED_DEALS) {
-              const k = normalizeUrlKey(s.url);
-              if (!seen.has(k)) {
-                cleanedDeals.push({ ...s, status: 'open' });
-                seen.add(k);
-              }
-            }
-            base.deals = cleanedDeals;
-
-            // Migrate crosswords v1.3: purge old portal links (cw_01..10) & Stadtwerke/low-EV/expired v1.2 entries
+            // Auto-migrate & Dedupe v2.2: keep all 'done', purge newly blocked ([Tel], (Mit reg.), - BILD, START-Zukunft), deduplicate across BOTH tabs!
             const LEGACY_PURGE_CW_IDS = new Set([
               'cw_01','cw_02','cw_03','cw_04','cw_05','cw_06','cw_07','cw_08','cw_09','cw_10',
               'cw_v12_01','cw_v12_02','cw_v12_03','cw_v12_04','cw_v12_05','cw_v12_06','cw_v12_07','cw_v12_08'
             ]);
-            if (Array.isArray(parsed.crosswords) && parsed.crosswords.length > 0) {
-              const cwList = parsed.crosswords.filter(c =>
-                c.status === 'done' || (!LEGACY_PURGE_CW_IDS.has(c.id) && isDealAllowedClient(c))
-              );
-              const cwSeen = new Set(cwList.map(c => normalizeUrlKey(c.url)));
-              for (const sc of SEED_CROSSWORDS) {
-                const ck = normalizeUrlKey(sc.url);
-                if (!cwSeen.has(ck) && !isExpiredDateClient(sc.endDate)) {
-                  cwList.push({ ...sc });
-                  cwSeen.add(ck);
-                }
+            const globalSeen = new Set();
+
+            const rawCw = (Array.isArray(parsed.crosswords) && parsed.crosswords.length > 0)
+              ? parsed.crosswords.filter(c => c.status === 'done' || (!LEGACY_PURGE_CW_IDS.has(c.id) && isDealAllowedClient(c)))
+              : SEED_CROSSWORDS.map(c => ({ ...c }));
+            const cwDeduped = dedupeListKeepBest(rawCw, globalSeen);
+            for (const sc of SEED_CROSSWORDS) {
+              const ks = getDedupeKeysClient(sc);
+              if (!ks.some(k => globalSeen.has(k)) && !isExpiredDateClient(sc.endDate)) {
+                cwDeduped.push({ ...sc });
+                ks.forEach(k => globalSeen.add(k));
               }
-              base.crosswords = cwList;
             }
+            base.crosswords = cwDeduped;
+
+            const rawDeals = parsed.deals.filter(d => d.status === 'done' || isDealAllowedClient(d));
+            const dealsDeduped = dedupeListKeepBest(rawDeals, globalSeen);
+            for (const s of SEED_DEALS) {
+              const ks = getDedupeKeysClient(s);
+              if (!ks.some(k => globalSeen.has(k)) && !isExpiredDateClient(s.endDate)) {
+                dealsDeduped.push({ ...s, status: 'open' });
+                ks.forEach(k => globalSeen.add(k));
+              }
+            }
+            base.deals = dealsDeduped;
           }
         }
       } catch {}
@@ -926,18 +1031,30 @@
       return Math.ceil((t - Date.now()) / (1000 * 60 * 60 * 24));
     }
 
-    function dedupeKeyForItem(item) {
-      const u = normalizeUrlKey(item?.url || '');
-      if (u.startsWith('mailto:') || u === '' || u === 'https://www.gewinn-portal.de') {
-        return `${u}|${String(item?.title || '').trim().toLowerCase()}|${String(item?.entryEmail || '').trim().toLowerCase()}`;
+    function buildGlobalDedupeIndex() {
+      const idx = new Map();
+      for (const c of (store.crosswords || [])) {
+        for (const k of getDedupeKeysClient(c)) if (!idx.has(k)) idx.set(k, c);
       }
-      return u;
+      for (const d of (store.deals || [])) {
+        for (const k of getDedupeKeysClient(d)) if (!idx.has(k)) idx.set(k, d);
+      }
+      return idx;
+    }
+
+    function enrichExistingItem(ex, incoming) {
+      if (!ex.solution && incoming.solution) ex.solution = String(incoming.solution).toUpperCase();
+      if (!ex.entryEmail && incoming.entryEmail) ex.entryEmail = incoming.entryEmail;
+      if (!ex.emailSubject && incoming.emailSubject) ex.emailSubject = incoming.emailSubject;
+      if (!ex.sourceThreadUrl && incoming.sourceThreadUrl) ex.sourceThreadUrl = incoming.sourceThreadUrl;
+      if (!ex.endDate && incoming.endDate) ex.endDate = incoming.endDate;
     }
 
     function mergeIncomingDeals(incoming, { bypassFilter = false } = {}) {
-      const byKey = new Map(store.deals.map(d => [dedupeKeyForItem(d), d]));
+      const idx = buildGlobalDedupeIndex();
       let added = 0;
       let blocked = 0;
+      let dupes = 0;
       for (const item of incoming) {
         if (!item || (!item.url && !item.entryEmail)) continue;
         const normItem = {
@@ -945,12 +1062,14 @@
           url: item.url || (item.entryEmail ? `mailto:${item.entryEmail}` : '')
         };
         if (!bypassFilter && !isDealAllowedClient(normItem)) { blocked++; continue; }
-        const key = dedupeKeyForItem(normItem);
-        if (byKey.has(key)) {
-          const ex = byKey.get(key);
-          if (!ex.solution && normItem.solution) ex.solution = normItem.solution.toUpperCase();
-          if (!ex.entryEmail && normItem.entryEmail) ex.entryEmail = normItem.entryEmail;
-          if (!ex.emailSubject && normItem.emailSubject) ex.emailSubject = normItem.emailSubject;
+        const keys = getDedupeKeysClient(normItem);
+        let existing = null;
+        for (const k of keys) {
+          if (idx.has(k)) { existing = idx.get(k); break; }
+        }
+        if (existing) {
+          enrichExistingItem(existing, normItem);
+          dupes++;
           continue;
         }
         let fallbackHost = normItem.entryEmail ? normItem.entryEmail.split('@')[1] : 'Unbekannt';
@@ -977,16 +1096,16 @@
           status: 'open'
         };
         store.deals.unshift(entry);
-        byKey.set(key, entry);
+        keys.forEach(k => idx.set(k, entry));
         added++;
       }
       saveStore();
-      return { added, blocked };
+      return { added, blocked, dupes };
     }
 
     function mergeIncomingCrosswords(incoming, { bypassFilter = false } = {}) {
-      const cwByKey = new Map((store.crosswords || []).map(c => [dedupeKeyForItem(c), c]));
-      let added = 0, blocked = 0;
+      const idx = buildGlobalDedupeIndex();
+      let added = 0, blocked = 0, dupes = 0;
       for (const c of incoming) {
         if (!c || (!c.url && !c.entryEmail)) continue;
         const normC = {
@@ -994,13 +1113,14 @@
           url: c.url || (c.entryEmail ? `mailto:${c.entryEmail}` : '')
         };
         if (!bypassFilter && !isDealAllowedClient(normC)) { blocked++; continue; }
-        const k = dedupeKeyForItem(normC);
-        if (cwByKey.has(k)) {
-          const ex = cwByKey.get(k);
-          if (!ex.solution && normC.solution) ex.solution = normC.solution.toUpperCase();
-          if (!ex.entryEmail && normC.entryEmail) ex.entryEmail = normC.entryEmail;
-          if (!ex.emailSubject && normC.emailSubject) ex.emailSubject = normC.emailSubject;
-          if (!ex.sourceThreadUrl && normC.sourceThreadUrl) ex.sourceThreadUrl = normC.sourceThreadUrl;
+        const keys = getDedupeKeysClient(normC);
+        let existing = null;
+        for (const k of keys) {
+          if (idx.has(k)) { existing = idx.get(k); break; }
+        }
+        if (existing) {
+          enrichExistingItem(existing, normC);
+          dupes++;
           continue;
         }
         let hostFb = normC.entryEmail ? normC.entryEmail.split('@')[1] : 'Online-Rätsel';
@@ -1026,11 +1146,11 @@
           notes: normC.notes || ''
         };
         store.crosswords.unshift(entry);
-        cwByKey.set(k, entry);
+        keys.forEach(k => idx.set(k, entry));
         added++;
       }
       saveStore();
-      return { added, blocked };
+      return { added, blocked, dupes };
     }
 
     /* ================= TAB 1: GEWINNSPIELE ================= */
@@ -2399,13 +2519,20 @@
     });
     document.getElementById('runCleanupNowBtn').addEventListener('click', () => {
       const before = store.deals.length + (store.crosswords || []).length;
-      store.deals = store.deals.filter(d => d.status === 'done' || isDealAllowedClient(d));
-      store.crosswords = (store.crosswords || []).filter(c => c.status === 'done' || isDealAllowedClient(c));
+      const gSeen = new Set();
+      store.crosswords = dedupeListKeepBest(
+        (store.crosswords || []).filter(c => c.status === 'done' || isDealAllowedClient(c)),
+        gSeen
+      );
+      store.deals = dedupeListKeepBest(
+        (store.deals || []).filter(d => d.status === 'done' || isDealAllowedClient(d)),
+        gSeen
+      );
       const removed = before - (store.deals.length + store.crosswords.length);
       saveStore();
       renderCockpit();
       renderCrosswords();
-      showToast(removed > 0 ? `${removed} unerwünschte/abgelaufene Einträge entfernt 🧹` : 'Alles ist zu 100 % sauber ✓');
+      showToast(removed > 0 ? `${removed} doppelte/unerwünschte Einträge entfernt 🧹` : 'Keine Duplikate oder Regelverstöße gefunden ✓');
     });
 
     // Import / Export
@@ -2440,43 +2567,15 @@
       }
 
       const dRes = mergeIncomingDeals(dealItems);
-      let cwAdded = 0, cwBlocked = 0;
-      const cwByUrl = new Map((store.crosswords || []).map(c => [normalizeUrlKey(c.url), c]));
-      for (const c of cwItems) {
-        if (!c || !c.url) continue;
-        if (!isDealAllowedClient(c)) { cwBlocked++; continue; }
-        const k = normalizeUrlKey(c.url);
-        if (cwByUrl.has(k)) continue;
-        let hostFb = 'Online-Rätsel';
-        try { hostFb = new URL(c.url).hostname.replace(/^www\./, ''); } catch {}
-        const entry = {
-          id: c.id || ('cw_' + Math.random().toString(36).slice(2, 10)),
-          title: c.title || c.url,
-          host: c.host || hostFb,
-          url: c.url,
-          entryUrl: c.entryUrl || c.url,
-          entryEmail: c.entryEmail || '',
-          emailSubject: c.emailSubject || '',
-          endDate: c.endDate || '',
-          cadence: c.cadence || 'Einmalig',
-          prize: c.prize || 'High-EV Preis',
-          value: Number(c.value) || 250,
-          solution: (c.solution || '').toUpperCase(),
-          status: 'open',
-          notes: c.notes || ''
-        };
-        store.crosswords.unshift(entry);
-        cwByUrl.set(k, entry);
-        cwAdded++;
-      }
-      saveStore();
+      const cRes = mergeIncomingCrosswords(cwItems);
       document.getElementById('importText').value = '';
       document.getElementById('importModal').classList.remove('open');
       renderCockpit();
       renderCrosswords();
-      const totalAdded = dRes.added + cwAdded;
-      const totalBlocked = dRes.blocked + cwBlocked;
-      showToast(`${totalAdded} importiert (${dRes.added} Spiele, ${cwAdded} Rätsel)` + (totalBlocked > 0 ? ` · ${totalBlocked} blockiert` : ' ✅'));
+      const totalAdded = dRes.added + cRes.added;
+      const totalBlocked = dRes.blocked + cRes.blocked;
+      const totalDupes = (dRes.dupes || 0) + (cRes.dupes || 0);
+      showToast(`${totalAdded} importiert (${dRes.added} Spiele, ${cRes.added} Rätsel)` + (totalDupes ? ` · ${totalDupes} doppelt` : '') + (totalBlocked ? ` · ${totalBlocked} blockiert` : ' ✅'));
     });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
